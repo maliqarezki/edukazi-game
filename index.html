@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2C70E5">
+<title>Edukasi ID Hub — Portal Pembelajaran</title>
+<link rel="icon" type="image/png" href="https://belajar.id/images/logo-belajar-id.png">
+<link rel="apple-touch-icon" href="https://belajar.id/images/logo-belajar-id.png">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&display=swap');
+
+:root{
+  --bg:#F0F0F0;
+  --black:#121212;
+  --red:#D02020;
+  --blue:#1040C0;
+  --yellow:#F0C020;
+  --muted:#E0E0E0;
+  --max:1280px;
+  --border:4px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--black);font-family:Outfit,system-ui,sans-serif;
+  font-weight:500;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden
+}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+img{max-width:100%;display:block}
+.container{width:min(var(--max),calc(100% - 32px));margin:auto}
+.section{border-bottom:var(--border) solid var(--black)}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:999;background:#fff;border:2px solid #000;padding:10px}
+
+/* Geometric brand */
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;text-transform:uppercase;letter-spacing:-.03em}
+.brand-shapes{display:flex;align-items:center;gap:3px}
+.brand-shapes i{display:block;width:14px;height:14px;border:2px solid var(--black)}
+.brand-shapes .circle{background:var(--red);border-radius:50%}
+.brand-shapes .square{background:var(--blue)}
+.brand-shapes .triangle{
+  width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;
+  border-bottom:15px solid var(--yellow);border-top:0;background:none;border-width:0 8px 15px 8px;
+}
+
+/* Navigation */
+.nav{
+  background:#fff;border-bottom:var(--border) solid var(--black);position:sticky;top:0;z-index:100
+}
+.nav-inner{height:76px;display:flex;align-items:center;justify-content:space-between}
+.nav-links{display:flex;align-items:center;gap:24px;list-style:none}
+.nav-links a{
+  font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;
+  border-bottom:2px solid transparent
+}
+.nav-links a:hover{border-bottom-color:var(--red)}
+.nav-cta,.button{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:9px 16px;border:2px solid var(--black);
+  font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;
+  box-shadow:4px 4px 0 var(--black);transition:transform .2s ease-out,box-shadow .2s ease-out,opacity .2s
+}
+.nav-cta{background:var(--yellow)}
+.button:hover{opacity:.9;transform:translateY(-2px)}
+.button:active,.nav-cta:active{transform:translate(2px,2px);box-shadow:none}
+.button-red{background:var(--red);color:#fff}
+.button-blue{background:var(--blue);color:#fff}
+.button-yellow{background:var(--yellow);color:var(--black)}
+.button-white{background:#fff;color:var(--black)}
+.button-ghost{border:none;box-shadow:none;background:transparent}
+
+/* Hero */
+.hero{
+  min-height:680px;background:var(--bg);border-bottom:var(--border) solid var(--black);
+  display:grid;grid-template-columns:1.05fr .95fr;position:relative
+}
+.hero-copy{padding:90px 7vw 80px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;width:max-content;background:var(--black);color:#fff;
+  padding:7px 11px;border:2px solid var(--black);font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.14em;
+  margin-bottom:24px
+}
+.eyebrow:before{content:"";width:9px;height:9px;background:var(--red);border-radius:50%}
+.hero h1{
+  font-size:clamp(50px,7.1vw,104px);font-weight:900;text-transform:uppercase;
+  line-height:.88;letter-spacing:-.075em;max-width:780px
+}
+.hero h1 .red{color:var(--red)}
+.hero h1 .blue{color:var(--blue)}
+.hero h1 .yellow{
+  display:inline-block;background:var(--yellow);padding:0 10px 4px;border:4px solid var(--black);
+  box-shadow:8px 8px 0 var(--black)
+}
+.hero-desc{font-size:18px;line-height:1.65;max-width:650px;margin:30px 0;color:#303030}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.hero-note{
+  margin-top:42px;padding-top:18px;border-top:2px solid var(--black);display:flex;gap:28px;
+  font-size:11px;text-transform:uppercase;letter-spacing:.08em
+}
+.hero-note strong{display:block;font-size:24px;line-height:1;font-weight:900}
+
+/* Geometric poster panel */
+.hero-art{background:var(--blue);border-left:var(--border) solid var(--black);position:relative;overflow:hidden;min-height:600px}
+.hero-art .circle{
+  position:absolute;width:310px;height:310px;border-radius:50%;background:var(--red);
+  border:4px solid var(--black);left:12%;top:13%;box-shadow:8px 8px 0 var(--black)
+}
+.hero-art .square{
+  position:absolute;width:220px;height:220px;background:var(--yellow);border:4px solid var(--black);
+  right:12%;top:17%;transform:rotate(45deg);box-shadow:8px 8px 0 var(--black)
+}
+.hero-art .core{
+  position:absolute;width:260px;height:260px;background:#fff;border:4px solid var(--black);
+  left:50%;top:52%;transform:translate(-50%,-50%);display:grid;place-items:center;
+  box-shadow:8px 8px 0 var(--black)
+}
+.hero-art .core:before{
+  content:"";width:94px;height:94px;border-radius:50%;background:var(--blue);
+  border:4px solid var(--black)
+}
+.hero-art .core:after{
+  content:"";position:absolute;width:130px;height:4px;background:var(--black);transform:rotate(-45deg)
+}
+.hero-art .triangle{
+  position:absolute;right:8%;bottom:8%;width:0;height:0;
+  border-left:54px solid transparent;border-right:54px solid transparent;border-bottom:92px solid var(--red);
+  filter:drop-shadow(6px 6px 0 var(--black))
+}
+.hero-art .label{
+  position:absolute;left:7%;bottom:7%;background:#fff;border:4px solid var(--black);
+  padding:12px 15px;font-size:12px;font-weight:900;text-transform:uppercase;box-shadow:6px 6px 0 var(--black)
+}
+
+/* Stats */
+.stats{background:var(--yellow);border-bottom:var(--border) solid var(--black)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{min-height:150px;padding:28px 24px;border-right:2px solid var(--black);display:flex;align-items:center;gap:18px}
+.stat:last-child{border-right:none}
+.stat-shape{width:54px;height:54px;flex:0 0 54px;border:4px solid var(--black);background:#fff;display:grid;place-items:center;font-weight:900}
+.stat:nth-child(2) .stat-shape{border-radius:50%;background:var(--red);color:#fff}
+.stat:nth-child(3) .stat-shape{transform:rotate(45deg);background:var(--blue);color:#fff}
+.stat:nth-child(3) .stat-shape span{transform:rotate(-45deg)}
+.stat:nth-child(4) .stat-shape{background:var(--black);color:var(--yellow)}
+.stat strong{font-size:28px;font-weight:900;line-height:1}
+.stat span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;margin-top:4px}
+
+/* Directory */
+.directory{background:#fff}
+.section-head{
+  padding:78px 0 34px;display:flex;justify-content:space-between;align-items:end;gap:24px
+}
+.kicker{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.16em;margin-bottom:8px}
+.kicker.red{color:var(--red)} .kicker.blue{color:var(--blue)}
+.section-title{font-size:clamp(36px,5vw,64px);font-weight:900;text-transform:uppercase;letter-spacing:-.055em;line-height:.92}
+.section-desc{max-width:520px;font-size:15px;margin-top:12px}
+.search{
+  height:44px;min-width:250px;background:#F7F7F7;border:2px solid var(--black);
+  padding:8px 12px;outline:none;font-size:13px;font-weight:700;box-shadow:4px 4px 0 var(--black)
+}
+.search:focus{background:var(--yellow)}
+.cards{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding-bottom:82px
+}
+.card{
+  background:#fff;border:4px solid var(--black);box-shadow:8px 8px 0 var(--black);
+  padding:22px;min-height:370px;position:relative;display:flex;flex-direction:column;
+  transition:transform .2s ease-out
+}
+.card:hover{transform:translateY(-6px)}
+.card .shape{
+  position:absolute;right:12px;top:12px;width:12px;height:12px;border:2px solid var(--black)
+}
+.card:nth-child(1) .shape{background:var(--red);border-radius:50%}
+.card:nth-child(2) .shape{background:var(--blue)}
+.card:nth-child(3) .shape{background:var(--yellow);transform:rotate(45deg)}
+.card:nth-child(4) .shape{background:var(--red);border-radius:50%}
+.card-logo{height:65px;display:flex;align-items:center;margin-bottom:18px;padding-right:30px}
+.card-logo img{max-height:48px;max-width:125px;object-fit:contain}
+.card-chip{
+  width:max-content;background:var(--black);color:#fff;padding:5px 8px;
+  font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px
+}
+.card h3{font-size:25px;font-weight:900;line-height:.98;text-transform:uppercase;letter-spacing:-.04em}
+.card p{font-size:13px;line-height:1.65;margin-top:12px;color:#333}
+.card .action{margin-top:auto;padding-top:24px}
+.card .action .button{width:100%}
+
+/* Benefits */
+.benefits{background:var(--red);color:#fff}
+.benefits-inner{display:grid;grid-template-columns:.8fr 1.2fr;gap:70px;padding:80px 0}
+.benefits .section-title{color:#fff}
+.benefit-list{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.benefit{
+  background:#fff;color:var(--black);border:4px solid var(--black);padding:22px;
+  box-shadow:6px 6px 0 var(--black);position:relative
+}
+.benefit:nth-child(2){background:var(--yellow)}
+.benefit:nth-child(3){background:var(--blue);color:#fff}
+.benefit:nth-child(4){background:#fff}
+.benefit .check{
+  width:34px;height:34px;border-radius:50%;background:var(--yellow);border:3px solid var(--black);
+  display:grid;place-items:center;font-weight:900;margin-bottom:16px
+}
+.benefit:nth-child(3) .check{background:var(--yellow)}
+.benefit h3{font-size:18px;font-weight:900;text-transform:uppercase}
+.benefit p{font-size:12px;line-height:1.6;margin-top:7px}
+
+/* Guide */
+.guide{background:#fff}
+.guide-inner{padding:80px 0}
+.guide-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:34px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.step{
+  border:4px solid var(--black);padding:22px;background:var(--muted);min-height:210px;
+  box-shadow:4px 4px 0 var(--black);position:relative
+}
+.step:nth-child(2){background:var(--yellow)}
+.step:nth-child(3){background:var(--blue);color:#fff}
+.step:nth-child(4){background:var(--red);color:#fff}
+.step-number{
+  width:48px;height:48px;background:#fff;color:var(--black);border:3px solid var(--black);
+  display:grid;place-items:center;font-size:17px;font-weight:900;transform:rotate(45deg);margin-bottom:26px
+}
+.step-number span{transform:rotate(-45deg)}
+.step h3{font-size:17px;font-weight:900;text-transform:uppercase}
+.step p{font-size:12px;line-height:1.6;margin-top:8px}
+
+/* Final CTA */
+.cta{background:var(--yellow);border-top:var(--border) solid var(--black);position:relative;overflow:hidden}
+.cta-inner{padding:82px 0;position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:30px}
+.cta h2{font-size:clamp(40px,6vw,78px);font-weight:900;line-height:.9;text-transform:uppercase;letter-spacing:-.06em}
+.cta p{max-width:520px;margin-top:12px;font-size:15px}
+.cta-shape-a{position:absolute;width:180px;height:180px;border:4px solid var(--black);border-radius:50%;right:-45px;top:-70px;background:rgba(255,255,255,.2)}
+.cta-shape-b{position:absolute;width:150px;height:150px;background:var(--red);border:4px solid var(--black);right:100px;bottom:-80px;transform:rotate(45deg)}
+
+/* Footer */
+footer{background:var(--black);color:#fff}
+.footer{padding:58px 0 24px}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;padding-bottom:44px;border-bottom:2px solid #555}
+.footer .brand{color:#fff}
+.footer-copy{color:#BDBDBD;font-size:13px;max-width:350px;margin-top:14px;line-height:1.7}
+.footer-title{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.12em;margin-bottom:13px}
+.footer-links{list-style:none}.footer-links li{margin:8px 0}.footer-links a{font-size:12px;color:#C8C8C8}.footer-links a:hover{color:var(--yellow)}
+.footer-legal{padding-top:20px;color:#999;font-size:10px;line-height:1.65}
+.footer-legal strong{color:#fff}
+
+/* Disclaimer warning */
+.footer-warning{
+  margin-top:20px;
+  padding:20px;
+  background:#F0C020;
+  color:#121212;
+  border:4px solid #121212;
+  box-shadow:6px 6px 0 #D02020;
+}
+.warning-title{
+  display:inline-block;
+  margin-bottom:12px;
+  padding:6px 9px;
+  background:#D02020;
+  color:#fff;
+  border:2px solid #121212;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:.12em;
+}
+.footer-warning p{
+  color:#121212;
+  font-size:11px;
+  line-height:1.7;
+  margin:8px 0;
+}
+.footer-warning p:last-child{margin-bottom:0}
+.footer-warning strong{font-weight:900}
+
+/* Mobile */
+.mobile-menu{display:none}
+@media(max-width:1050px){
+  .hero{grid-template-columns:1fr}
+  .hero-art{min-height:440px;border-left:none;border-top:var(--border) solid var(--black)}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .benefits-inner{grid-template-columns:1fr}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .footer-grid{grid-template-columns:1.5fr 1fr 1fr}
+}
+@media(max-width:720px){
+  .container{width:calc(100% - 24px)}
+  .nav-inner{height:66px}.nav-links,.nav-cta{display:none}.mobile-menu{display:block}
+  .hero-copy{padding:58px 12px}
+  .hero h1{font-size:clamp(47px,14vw,72px)}
+  .hero-art{min-height:390px}
+  .hero-art .circle{width:190px;height:190px}.hero-art .square{width:130px;height:130px}
+  .hero-art .core{width:170px;height:170px}.hero-art .core:before{width:62px;height:62px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat{min-height:120px;padding:18px 12px;border-right:2px solid var(--black);border-bottom:2px solid var(--black)}
+  .stat:nth-child(2){border-right:none}.stat:nth-child(3){border-bottom:none}.stat:nth-child(4){border-right:none;border-bottom:none}
+  .section-head,.guide-head{display:block;padding-top:58px}
+  .search{width:100%;margin-top:20px}
+  .cards{grid-template-columns:1fr;padding-bottom:58px}
+  .card{min-height:330px}
+  .benefits-inner,.guide-inner,.cta-inner{padding:58px 0}
+  .benefit-list,.steps{grid-template-columns:1fr}
+  .cta-inner{display:block}.cta .button{margin-top:24px}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:28px}.footer-brand{grid-column:1/-1}
+}
+</style>
+</head>
+
+<body>
+<a href="#main" class="skip">Lewati ke konten</a>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#" aria-label="Edukasi ID Hub">
+      <span class="brand-shapes" aria-hidden="true"><i class="circle"></i><i class="square"></i><i class="triangle"></i></span>
+      Edukasi ID Hub
+    </a>
+    <nav aria-label="Navigasi utama">
+      <ul class="nav-links">
+        <li><a href="#directory">Layanan</a></li>
+        <li><a href="#benefits">Keunggulan</a></li>
+        <li><a href="#panduan">Panduan</a></li>
+        <li><a href="#footer">Resource</a></li>
+      </ul>
+    </nav>
+    <a href="#directory" class="nav-cta">Mulai →</a>
+    <a href="#directory" class="button button-blue mobile-menu">Menu</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">Portal pembelajaran digital</div>
+      <h1>SEMUA <span class="red">AKSES.</span><br>SATU <span class="blue">RUANG.</span><br><span class="yellow">BELAJAR.</span></h1>
+      <p class="hero-desc">Satu pintu untuk membuka workspace desain, audio pembelajaran, video, dan penyimpanan berkas. Langsung pilih. Langsung buka. Langsung lanjut belajar.</p>
+      <div class="hero-actions">
+        <a href="#directory" class="button button-red">Jelajahi layanan →</a>
+        <a href="#panduan" class="button button-white">Lihat panduan</a>
+      </div>
+      <div class="hero-note">
+        <div><strong>04</strong>Layanan utama</div>
+        <div><strong>01</strong>Portal akses</div>
+        <div><strong>∞</strong>Ruang eksplorasi</div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="circle"></div>
+      <div class="square"></div>
+      <div class="core"></div>
+      <div class="triangle"></div>
+      <div class="label">FORM + FUNCTION<br>FOR LEARNING</div>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Ringkasan layanan">
+    <div class="container stats-grid">
+      <div class="stat"><div class="stat-shape">01</div><div><strong>CANVA</strong><span>Desain & media</span></div></div>
+      <div class="stat"><div class="stat-shape">02</div><div><strong>SPOTIFY</strong><span>Audio & podcast</span></div></div>
+      <div class="stat"><div class="stat-shape"><span>03</span></div><div><strong>YOUTUBE</strong><span>Video streaming</span></div></div>
+      <div class="stat"><div class="stat-shape">04</div><div><strong>DRIVE</strong><span>Penyimpanan berkas</span></div></div>
+    </div>
+  </section>
+
+  <section class="directory section" id="directory">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="kicker red">Direktori akses</div>
+          <h2 class="section-title">Pilih platform.</h2>
+          <p class="section-desc">Fitur dan tujuan utama website tetap dipertahankan. Yang berubah adalah cara semuanya disusun agar lebih jelas dan lebih berkarakter.</p>
+        </div>
+        <input class="search" type="search" placeholder="CARI LAYANAN..." aria-label="Cari layanan">
+      </div>
+
+      <div class="cards">
+        <article class="card">
+          <span class="shape" aria-hidden="true"></span>
+          <div class="card-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Canva_logo.svg/3840px-Canva_logo.svg.png" alt="Canva"></div>
+          <span class="card-chip">Desain & Media</span>
+          <h3>Canva<br>Workspace</h3>
+          <p>Studio pembuatan presentasi interaktif, infografis, dan alat bantu tugas visual.</p>
+          <div class="action"><a href="https://canva.edukazi.web.id" class="button button-red" target="_blank" rel="noopener">Buka Canva ↗</a></div>
+        </article>
+
+        <article class="card">
+          <span class="shape" aria-hidden="true"></span>
+          <div class="card-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/1/19/Spotify_logo_without_text.svg" alt="Spotify"></div>
+          <span class="card-chip">Audio & Podcast</span>
+          <h3>Spotify<br>Audio Player</h3>
+          <p>Streaming podcast edukasi, audio materi instruksional, dan musik fokus belajar.</p>
+          <div class="action"><a href="https://spotify.edukazi.web.id" class="button button-blue" target="_blank" rel="noopener">Buka Spotify ↗</a></div>
+        </article>
+
+        <article class="card">
+          <span class="shape" aria-hidden="true"></span>
+          <div class="card-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg" alt="YouTube"></div>
+          <span class="card-chip">Video Streaming</span>
+          <h3>YouTube<br>Hub</h3>
+          <p>Arsip video instruksional, rekaman perkuliahan, dan panduan visual interaktif.</p>
+          <div class="action"><a href="https://youtube.edukazi.web.id" class="button button-yellow" target="_blank" rel="noopener">Buka YouTube ↗</a></div>
+        </article>
+
+        <article class="card">
+          <span class="shape" aria-hidden="true"></span>
+          <div class="card-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/1/12/Google_Drive_icon_%282020%29.svg" alt="Google Drive"></div>
+          <span class="card-chip">Penyimpanan Berkas</span>
+          <h3>Cloud<br>Storage</h3>
+          <p>Penyimpanan dokumen resmi, pustaka modul digital, dan berkas pendukung pembelajaran.</p>
+          <div class="action"><a href="https://drive.edukazi.web.id" class="button button-red" target="_blank" rel="noopener">Buka Cloud Drive ↗</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="benefits section" id="benefits">
+    <div class="container benefits-inner">
+      <div>
+        <div class="kicker">Kenapa satu portal?</div>
+        <h2 class="section-title">FUNGSI<br>DI DEPAN.</h2>
+        <p style="margin-top:18px;max-width:480px;font-size:15px">Komposisi visual boleh berani. Penggunaan tetap harus sederhana. Setiap bagian punya pekerjaan yang jelas.</p>
+      </div>
+      <div class="benefit-list">
+        <article class="benefit"><div class="check">✓</div><h3>Satu pintu</h3><p>Empat layanan utama terkumpul dalam satu direktori.</p></article>
+        <article class="benefit"><div class="check">✓</div><h3>Lebih cepat</h3><p>Akses langsung menuju workspace tanpa jalur navigasi berlapis.</p></article>
+        <article class="benefit"><div class="check">✓</div><h3>Terstruktur</h3><p>Kategori membantu pengguna mengenali fungsi tiap layanan.</p></article>
+        <article class="benefit"><div class="check">✓</div><h3>Responsif</h3><p>Tata letak beradaptasi untuk desktop, tablet, dan mobile.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide section" id="panduan">
+    <div class="container guide-inner">
+      <div class="guide-head">
+        <div>
+          <div class="kicker blue">Cara menggunakan</div>
+          <h2 class="section-title">EMPAT LANGKAH.<br>SELESAI.</h2>
+        </div>
+        <p class="section-desc">Tidak perlu mengingat banyak jalur. Gunakan kartu layanan sesuai aktivitas yang sedang dikerjakan.</p>
+      </div>
+      <div class="steps">
+        <article class="step"><div class="step-number"><span>01</span></div><h3>Pilih</h3><p>Tentukan platform sesuai kebutuhan belajar atau membuat.</p></article>
+        <article class="step"><div class="step-number"><span>02</span></div><h3>Klik</h3><p>Tekan tombol aksi pada kartu layanan yang dipilih.</p></article>
+        <article class="step"><div class="step-number"><span>03</span></div><h3>Buka</h3><p>Workspace akan terbuka pada tab baru.</p></article>
+        <article class="step"><div class="step-number"><span>04</span></div><h3>Lanjut</h3><p>Mulai aktivitas dan kembali ke portal kapan pun diperlukan.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="cta-shape-a" aria-hidden="true"></div>
+    <div class="cta-shape-b" aria-hidden="true"></div>
+    <div class="container cta-inner">
+      <div>
+        <div class="kicker">Siap mulai?</div>
+        <h2>PILIH.<br>BUKA.<br>BELAJAR.</h2>
+        <p>Semua akses utama tetap di tempatnya. Sekarang tampil dalam komposisi yang lebih berani dan mudah dipindai.</p>
+      </div>
+      <a href="#directory" class="button button-blue">Kembali ke layanan →</a>
+    </div>
+  </section>
+</main>
+
+<footer id="footer">
+  <div class="container footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#">
+          <span class="brand-shapes" aria-hidden="true"><i class="circle"></i><i class="square"></i><i class="triangle"></i></span>
+          Edukasi ID Hub
+        </a>
+        <p class="footer-copy">Portal direktori independen untuk memudahkan akses ke berbagai resource pembelajaran digital.</p>
+      </div>
+      <div>
+        <h4 class="footer-title">Platform</h4>
+        <ul class="footer-links">
+          <li><a href="https://canva.edukazi.web.id">Canva Workspace</a></li>
+          <li><a href="https://spotify.edukazi.web.id">Spotify Player</a></li>
+          <li><a href="https://youtube.edukazi.web.id">YouTube Streaming</a></li>
+          <li><a href="https://drive.edukazi.web.id">Cloud Storage</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-title">Resource</h4>
+        <ul class="footer-links">
+          <li><a href="#">Modul Pembelajaran</a></li>
+          <li><a href="#">Dokumentasi API</a></li>
+          <li><a href="#">Panduan Pengguna</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-title">Dukungan</h4>
+        <ul class="footer-links">
+          <li><a href="#">Pusat Bantuan</a></li>
+          <li><a href="#">Kontak Administrator</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <p>© 2026 Edukasi ID Hub. Project independen untuk tujuan pembelajaran dan eksperimen web.</p>
+      <div class="footer-warning" role="note" aria-label="Peringatan dan disclaimer">
+        <div class="warning-title">⚠ PERINGATAN & DISCLAIMER</div>
+        <p><strong>Website ini BUKAN website resmi</strong> dan tidak dibuat, dikelola, disponsori, didukung, atau memiliki hubungan resmi dengan instansi pemerintah, lembaga pendidikan, perusahaan, pemilik merek, penyedia layanan, maupun pihak mana pun yang namanya atau layanannya tercantum di dalam website ini.</p>
+        <p>Website ini dibuat <strong>semata-mata sebagai project independen</strong>, eksperimen, pembelajaran, dan direktori tautan. Pencantuman nama, logo, merek, atau tautan layanan pihak ketiga hanya dimaksudkan untuk membantu navigasi dan <strong>tidak dimaksudkan sebagai bentuk afiliasi, endorsement, kerja sama, atau klaim kepemilikan</strong> apa pun.</p>
+        <p>Pengguna bertanggung jawab sepenuhnya atas penggunaan website ini, termasuk saat mengakses layanan atau tautan eksternal. Kami <strong>tidak menjamin ketersediaan, keamanan, keakuratan, legalitas, kebijakan, isi, maupun layanan</strong> yang disediakan oleh pihak ketiga dan tidak bertanggung jawab atas kerugian, kehilangan data, gangguan, penyalahgunaan, atau kejadian lain yang timbul dari penggunaan atau akses ke layanan tersebut.</p>
+        <p>Website ini <strong>tidak dimaksudkan untuk menyalahgunakan, meniru, mengambil alih, mengklaim, atau mengatasnamakan pihak mana pun</strong>. Segala aktivitas pengguna yang dilakukan di luar website ini, termasuk penggunaan akun, data, konten, maupun layanan pihak ketiga, berada di luar kendali dan <strong>sepenuhnya menjadi tanggung jawab pengguna masing-masing</strong>.</p>
+        <p>Apabila terdapat materi, merek, tautan, atau informasi yang dianggap tidak semestinya dicantumkan, silakan hubungi pengelola project untuk dilakukan peninjauan atau penghapusan. <strong>Dengan menggunakan website ini, pengguna memahami dan menyetujui bahwa website ini hanyalah project independen dan digunakan atas risiko pengguna sendiri.</strong></p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const search = document.querySelector('.search');
+const cards = [...document.querySelectorAll('.card')];
+search?.addEventListener('input', (e) => {
+  const q = e.target.value.toLowerCase().trim();
+  cards.forEach(card => {
+    card.style.display = card.innerText.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+</script>
+</body>
+</html>

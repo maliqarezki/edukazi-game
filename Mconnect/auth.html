@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auth - MConnect Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+          colors: {
+            border: 'rgba(255, 255, 255, 0.08)',
+            'border-hover': 'rgba(255, 255, 255, 0.18)',
+            input: 'rgba(255, 255, 255, 0.05)',
+            background: '#0d0d0d',
+            card: '#141414',
+            muted: '#888888',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #0d0d0d; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+    
+    .spotlight {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.04), transparent 80%);
+      transition: background 0.1s ease;
+    }
+
+    .vault-card { 
+      background: #141414; 
+      border: 1px solid rgba(255, 255, 255, 0.08); 
+      border-radius: 26px; 
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .footer-box {
+      background: #141414;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.6);
+    }
+    
+    .custom-input { 
+      background: rgba(255, 255, 255, 0.05); 
+      border: 1px solid rgba(255, 255, 255, 0.08); 
+      color: #fff; 
+      outline: none; 
+      transition: all 0.25s ease;
+    }
+    .custom-input:focus { 
+      border-color: rgba(255, 255, 255, 0.3); 
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+    }
+
+    /* Input Error State */
+    .custom-input.input-error {
+      border-color: rgba(244, 63, 94, 0.8) !important;
+      background: rgba(244, 63, 94, 0.06) !important;
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.15) !important;
+    }
+
+    .field-error-msg {
+      color: #fb7185;
+      font-size: 10px;
+      margin-top: 4px;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    .field-error-msg.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .viewport-window {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      transition: height 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: height;
+    }
+
+    .viewport-track {
+      display: flex;
+      align-items: flex-start;
+      width: 200%;
+      transform: translateX(0%);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+
+    .view-page {
+      width: 50%;
+      box-sizing: border-box;
+      padding: 0 1.75rem 1.75rem 1.75rem;
+      flex-shrink: 0;
+      opacity: 0.2;
+      transform: scale(0.97);
+      filter: blur(3px);
+      transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+                  filter 0.35s ease;
+    }
+
+    .view-page.active {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0px);
+    }
+
+    .tab-pill-bg {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      width: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .bottom-sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .bottom-sheet-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet-content {
+      transform: translateY(100%);
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .bottom-sheet-content.active {
+      transform: translateY(0%);
+    }
+
+    .sheet-body-window {
+      position: relative;
+      overflow: hidden;
+      transition: height 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: height;
+    }
+
+    .sheet-track {
+      display: flex;
+      width: 400%;
+      transform: translateX(0%);
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+
+    .sheet-tab-panel {
+      width: 25%;
+      flex-shrink: 0;
+      opacity: 0.2;
+      transform: scale(0.98);
+      filter: blur(3px);
+      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s ease;
+    }
+
+    .sheet-tab-panel.active {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0px);
+    }
+
+    .sheet-pill-bg {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      width: calc(25% - 4px);
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .strength-bar {
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.35s ease;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      animation: spin 0.8s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 antialiased selection:bg-white selection:text-black relative">
+
+  <div id="spotlight" class="spotlight"></div>
+  <div class="fixed top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[32rem] h-[32rem] bg-gradient-to-tr from-neutral-600/10 via-white/[0.03] to-transparent rounded-full blur-3xl pointer-events-none"></div>
+
+  <main class="w-full max-w-[430px] z-10 my-8 flex flex-col gap-3">
+    <div id="vault-card" class="vault-card">
+      
+      <!-- Top Persistent Bar -->
+      <div class="px-7 pt-7 pb-2">
+        <div class="flex justify-center mb-3">
+          <div class="relative flex items-center bg-white/[0.04] border border-border p-1 rounded-full w-52">
+            <div id="tab-pill" class="tab-pill-bg left-0 translate-x-1"></div>
+            <a href="#login" id="tab-btn-login" class="relative z-10 w-1/2 py-1.5 text-center text-xs font-semibold text-white transition-colors duration-300 select-none">Sign In</a>
+            <a href="#signup" id="tab-btn-signup" class="relative z-10 w-1/2 py-1.5 text-center text-xs font-semibold text-neutral-400 hover:text-white transition-colors duration-300 select-none">Sign Up</a>
+          </div>
+        </div>
+
+        <div id="status-box" class="hidden text-xs p-3 rounded-xl transition-all duration-300"></div>
+      </div>
+
+      <!-- Sliding Window With Dynamic Height Morph -->
+      <div id="viewport-window" class="viewport-window">
+        <div id="viewport-track" class="viewport-track">
+
+          <!-- ================= COMPACT SIGN IN VIEW ================= -->
+          <div id="page-login" class="view-page active">
+            <div class="text-center mb-5">
+              <h1 class="text-2xl font-bold tracking-tight text-white">Welcome back<span class="text-neutral-500">.</span></h1>
+              <p class="text-xs text-muted mt-1">Sign in to your account to continue</p>
+            </div>
+
+            <!-- OAuth Group -->
+            <div class="space-y-2 mb-4">
+              <button type="button" class="btn-oauth-google w-full py-2.5 px-4 bg-white hover:bg-neutral-200 text-black text-xs font-semibold rounded-xl transition flex items-center justify-center gap-2.5 active:scale-[0.99]">
+                <svg class="w-4 h-4" viewBox="0 0 24 24">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
+                  <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.03 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
+                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+                </svg>
+                Continue with Google
+              </button>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" class="btn-oauth-apple py-2.5 px-3 bg-white/5 hover:bg-white/10 border border-border text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-2 active:scale-[0.99]">
+                  <img src="https://s3-alpha.figma.com/hub/file/2216033911640032635/d70c21b8-4584-4ace-8bb8-4066dc87a2d6-cover.png" alt="Apple" class="w-4 h-4 object-contain" />
+                  Apple
+                </button>
+                <button type="button" class="btn-oauth-ms py-2.5 px-3 bg-white/5 hover:bg-white/10 border border-border text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-2 active:scale-[0.99]">
+                  <img src="https://mailmeteor.com/logos/assets/PNG/Microsoft_Logo_512px.png" alt="Microsoft" class="w-4 h-4 object-contain" />
+                  Microsoft
+                </button>
+              </div>
+            </div>
+
+            <div class="relative my-4">
+              <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-border"></div></div>
+              <div class="relative flex justify-center text-[10px] uppercase"><span class="bg-[#141414] px-2 text-neutral-500 font-medium">Or email</span></div>
+            </div>
+
+            <!-- Login Form (novalidate to disable browser popups) -->
+            <form id="login-form" novalidate class="space-y-3">
+              <div>
+                <label class="block text-[11px] font-medium text-neutral-400 mb-1">Email Address</label>
+                <input type="email" id="login-email" placeholder="name@example.com" class="custom-input w-full rounded-xl px-3.5 py-2.5 text-xs placeholder:text-neutral-600">
+                <div id="error-login-email" class="field-error-msg">
+                  <i data-lucide="alert-circle" class="w-3 h-3"></i><span>Email address is required</span>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-medium text-neutral-400 mb-1">Password</label>
+                <div class="relative">
+                  <input type="password" id="login-password" placeholder="••••••••" class="custom-input w-full rounded-xl px-3.5 pr-10 py-2.5 text-xs placeholder:text-neutral-600">
+                  <button type="button" onclick="togglePasswordVisibility('login-password', 'login-eye-icon')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-500 hover:text-white transition">
+                    <i data-lucide="eye" id="login-eye-icon" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div id="error-login-password" class="field-error-msg">
+                  <i data-lucide="alert-circle" class="w-3 h-3"></i><span>Password is required</span>
+                </div>
+                <div id="login-caps-warning" class="hidden items-center gap-1.5 mt-1.5 text-[10px] text-amber-400 font-medium">
+                  <i data-lucide="alert-triangle" class="w-3 h-3"></i> Caps Lock is ON
+                </div>
+              </div>
+
+              <div class="pt-1 flex justify-center overflow-hidden">
+                <div id="recaptcha-login"></div>
+              </div>
+
+              <button type="submit" id="btn-login-submit" class="w-full py-2.5 px-4 bg-white/10 hover:bg-white/20 border border-white/10 text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none">
+                <span class="btn-text">Sign In</span>
+              </button>
+            </form>
+
+            <p class="text-center text-xs text-muted mt-5">
+              Don't have an account? 
+              <a href="#signup" class="text-white hover:underline underline-offset-4 font-semibold ml-1">Sign Up</a>
+            </p>
+          </div>
+
+          <!-- ================= SIGN UP VIEW ================= -->
+          <div id="page-signup" class="view-page">
+            <div class="text-center mb-5">
+              <h1 class="text-2xl font-bold tracking-tight text-white">Create an account<span class="text-neutral-500">.</span></h1>
+              <p class="text-xs text-muted mt-1">Get started with full access to utility tools</p>
+            </div>
+
+            <!-- OAuth Group -->
+            <div class="space-y-2 mb-4">
+              <button type="button" class="btn-oauth-google w-full py-2.5 px-4 bg-white hover:bg-neutral-200 text-black text-xs font-semibold rounded-xl transition flex items-center justify-center gap-2.5 active:scale-[0.99]">
+                <svg class="w-4 h-4" viewBox="0 0 24 24">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
+                  <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.03 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
+                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+                </svg>
+                Sign up with Google
+              </button>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" class="btn-oauth-apple py-2.5 px-3 bg-white/5 hover:bg-white/10 border border-border text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-2 active:scale-[0.99]">
+                  <img src="https://s3-alpha.figma.com/hub/file/2216033911640032635/d70c21b8-4584-4ace-8bb8-4066dc87a2d6-cover.png" alt="Apple" class="w-4 h-4 object-contain" />
+                  Apple
+                </button>
+                <button type="button" class="btn-oauth-ms py-2.5 px-3 bg-white/5 hover:bg-white/10 border border-border text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-2 active:scale-[0.99]">
+                  <img src="https://mailmeteor.com/logos/assets/PNG/Microsoft_Logo_512px.png" alt="Microsoft" class="w-4 h-4 object-contain" />
+                  Microsoft
+                </button>
+              </div>
+            </div>
+
+            <div class="relative my-4">
+              <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-border"></div></div>
+              <div class="relative flex justify-center text-[10px] uppercase"><span class="bg-[#141414] px-2 text-neutral-500 font-medium">Or register with email</span></div>
+            </div>
+
+            <!-- Sign Up Form (novalidate to disable browser popups) -->
+            <form id="signup-form" novalidate class="space-y-3">
+              <div>
+                <label class="block text-[11px] font-medium text-neutral-400 mb-1">Email Address</label>
+                <input type="email" id="signup-email" placeholder="name@example.com" class="custom-input w-full rounded-xl px-3.5 py-2.5 text-xs placeholder:text-neutral-600">
+                <div id="error-signup-email" class="field-error-msg">
+                  <i data-lucide="alert-circle" class="w-3 h-3"></i><span>Valid email address is required</span>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-medium text-neutral-400 mb-1">Password</label>
+                <div class="relative">
+                  <input type="password" id="signup-password" placeholder="At least 6 characters" class="custom-input w-full rounded-xl px-3.5 pr-10 py-2.5 text-xs placeholder:text-neutral-600">
+                  <button type="button" onclick="togglePasswordVisibility('signup-password', 'signup-eye-icon')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-500 hover:text-white transition">
+                    <i data-lucide="eye" id="signup-eye-icon" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div id="error-signup-password" class="field-error-msg">
+                  <i data-lucide="alert-circle" class="w-3 h-3"></i><span>Password is required</span>
+                </div>
+
+                <div id="signup-caps-warning" class="hidden items-center gap-1.5 mt-1 text-[10px] text-amber-400 font-medium">
+                  <i data-lucide="alert-triangle" class="w-3 h-3"></i> Caps Lock is ON
+                </div>
+
+                <!-- Password Strength Meter Bar & Rules -->
+                <div class="mt-2 space-y-1.5">
+                  <div class="h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                    <div id="strength-bar" class="strength-bar h-full w-0 bg-rose-500"></div>
+                  </div>
+                  <div class="flex items-center justify-between text-[10px]">
+                    <span id="strength-label" class="text-neutral-500 font-medium">Password strength</span>
+                    <div class="flex items-center gap-2 text-neutral-500">
+                      <span id="rule-length" class="transition-colors duration-200">6+ chars</span>
+                      <span>•</span>
+                      <span id="rule-complex" class="transition-colors duration-200">Number/Symbol</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-medium text-neutral-400 mb-1">Confirm Password</label>
+                <div class="relative">
+                  <input type="password" id="signup-confirm-password" placeholder="••••••••" class="custom-input w-full rounded-xl px-3.5 pr-10 py-2.5 text-xs placeholder:text-neutral-600">
+                  <button type="button" onclick="togglePasswordVisibility('signup-confirm-password', 'signup-confirm-eye-icon')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-500 hover:text-white transition">
+                    <i data-lucide="eye" id="signup-confirm-eye-icon" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div id="error-signup-confirm" class="field-error-msg">
+                  <i data-lucide="alert-circle" class="w-3 h-3"></i><span>Please confirm your password</span>
+                </div>
+              </div>
+
+              <div class="pt-1 flex justify-center overflow-hidden">
+                <div id="recaptcha-signup"></div>
+              </div>
+
+              <button type="submit" id="btn-signup-submit" class="w-full py-2.5 px-4 bg-white text-black hover:bg-neutral-200 text-xs font-semibold rounded-xl transition flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none">
+                <span class="btn-text">Create Account</span>
+              </button>
+            </form>
+
+            <p class="text-center text-xs text-muted mt-5">
+              Already have an account? 
+              <a href="#login" class="text-white hover:underline underline-offset-4 font-semibold ml-1">Sign In</a>
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Kotak Footer -->
+    <div class="footer-box px-5 py-3.5 flex flex-col items-center justify-between gap-2.5 text-xs">
+      <div class="w-full flex items-center justify-between">
+        <div class="flex items-center gap-2 font-medium">
+          <img src="https://www.gstatic.com/devrel-devsite/prod/v8c5e9c8e09d4f0c961905721a95aa2027138cb55ec6e1fa60fd7aaa3726ca05f/firebase/images/touchicon-180.png" alt="Firebase" class="w-4 h-4 object-contain" />
+          <span class="text-[11px] text-neutral-400">Secured by <span class="text-white font-semibold">Firebase</span></span>
+        </div>
+
+        <button type="button" onclick="openLegalSheet('choices')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-border text-neutral-300 hover:text-white transition group select-none">
+          <span class="text-[10px] font-semibold">Your Privacy Choices</span>
+          <img src="https://www.cylab.cmu.edu/_files/images/news/2023/0410-hd-privacy-choices-icon.png" alt="Privacy Choices Icon" class="h-3.5 w-auto object-contain group-hover:scale-105 transition-transform" />
+        </button>
+      </div>
+
+      <div class="w-full flex items-center justify-center gap-3 text-[11px] text-neutral-500 pt-1">
+        <button type="button" onclick="openLegalSheet('tos')" class="hover:text-neutral-300 transition">Terms of Service</button>
+        <span>•</span>
+        <button type="button" onclick="openLegalSheet('privacy')" class="hover:text-neutral-300 transition">Privacy Policy</button>
+        <span>•</span>
+        <button type="button" onclick="openLegalSheet('cookies')" class="hover:text-neutral-300 transition">Cookies</button>
+      </div>
+
+      <div class="w-full text-center text-[10px] text-neutral-600">
+        &copy; 2026 ByteCorp. All rights reserved.
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= SMOOTH PHONE BOTTOM SHEET ================= -->
+  <div id="legal-backdrop" class="bottom-sheet-backdrop fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end justify-center" onclick="closeLegalSheet(event)">
+    <div id="legal-sheet" class="bottom-sheet-content bg-[#141414] border-t border-x border-white/10 w-full max-w-lg rounded-t-[28px] p-6 pb-8 shadow-2xl flex flex-col" onclick="event.stopPropagation()">
+      
+      <div class="w-full flex justify-center pb-4 cursor-pointer" onclick="closeLegalSheet()">
+        <div class="w-12 h-1.5 bg-white/30 rounded-full hover:bg-white/50 transition"></div>
+      </div>
+
+      <div class="flex items-center justify-between border-b border-border pb-3 mb-4">
+        <div>
+          <h2 id="sheet-title" class="text-base font-bold text-white tracking-tight">Terms of Service</h2>
+          <p class="text-[11px] text-neutral-400">MConnect Hub Legal & Policies</p>
+        </div>
+        <button type="button" onclick="closeLegalSheet()" class="p-1.5 rounded-full bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="relative flex items-center mb-4 bg-white/[0.03] p-1 rounded-xl border border-border">
+        <div id="sheet-pill" class="sheet-pill-bg left-1"></div>
+        <button type="button" id="tab-tos" onclick="switchLegalTab('tos')" class="relative z-10 flex-1 py-1.5 text-center text-xs font-semibold text-white transition-colors duration-300">Terms</button>
+        <button type="button" id="tab-privacy" onclick="switchLegalTab('privacy')" class="relative z-10 flex-1 py-1.5 text-center text-xs font-semibold text-neutral-400 hover:text-white transition-colors duration-300">Privacy</button>
+        <button type="button" id="tab-cookies" onclick="switchLegalTab('cookies')" class="relative z-10 flex-1 py-1.5 text-center text-xs font-semibold text-neutral-400 hover:text-white transition-colors duration-300">Cookies</button>
+        <button type="button" id="tab-choices" onclick="switchLegalTab('choices')" class="relative z-10 flex-1 py-1.5 text-center text-xs font-semibold text-neutral-400 hover:text-white transition-colors duration-300">Choices</button>
+      </div>
+
+      <div id="sheet-body-window" class="sheet-body-window">
+        <div id="sheet-track" class="sheet-track">
+          
+          <div id="sheet-panel-tos" class="sheet-tab-panel active pr-3 text-xs text-neutral-300 space-y-2.5 leading-relaxed">
+            <p class="font-semibold text-white">1. Acceptance of Terms</p>
+            <p>By accessing and using MConnect Hub, you agree to comply with and be bound by these Terms of Service. If you disagree, please refrain from using the platform.</p>
+            <p class="font-semibold text-white pt-1">2. Account Responsibility</p>
+            <p>You are responsible for maintaining the confidentiality of your authentication credentials and for all activities that occur under your account.</p>
+            <p class="font-semibold text-white pt-1">3. Acceptable Use</p>
+            <p>You agree not to abuse, compromise platform integrity, or use automated scrapers without prior authorization.</p>
+          </div>
+
+          <div id="sheet-panel-privacy" class="sheet-tab-panel px-1.5 text-xs text-neutral-300 space-y-2.5 leading-relaxed">
+            <p class="font-semibold text-white">1. Information We Collect</p>
+            <p>We only collect essential authentication information (email, username, and provider tokens) necessary to facilitate access to MConnect Hub utilities.</p>
+            <p class="font-semibold text-white pt-1">2. Security Architecture</p>
+            <p>Data transmission is encrypted via standard TLS protocols, and authentications are backed by enterprise-grade infrastructure.</p>
+            <p class="font-semibold text-white pt-1">3. Third-Party Integrations</p>
+            <p>OAuth authentication is handled securely with providers such as Google, Apple, and Microsoft.</p>
+          </div>
+
+          <div id="sheet-panel-cookies" class="sheet-tab-panel px-1.5 text-xs text-neutral-300 space-y-2.5 leading-relaxed">
+            <p class="font-semibold text-white">1. Essential Cookies</p>
+            <p>We use essential cookies strictly to maintain user authentication sessions and prevent CSRF attacks.</p>
+            <p class="font-semibold text-white pt-1">2. Preferences & Control</p>
+            <p>You can adjust cookie settings via your browser preferences at any time, though disabling essential cookies may impact authentication persistence.</p>
+          </div>
+
+          <div id="sheet-panel-choices" class="sheet-tab-panel pl-3 text-xs text-neutral-300 space-y-2.5 leading-relaxed">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="font-semibold text-white">Your Privacy Choices & Opt-Out</span>
+              <img src="https://www.cylab.cmu.edu/_files/images/news/2023/0410-hd-privacy-choices-icon.png" alt="Privacy Choices Icon" class="h-3 w-auto object-contain" />
+            </div>
+            <p>Under global privacy regulations (such as CCPA/CPRA and GDPR), you have the right to opt out of the sale or sharing of your personal data and targeted advertising.</p>
+            <div class="p-3 bg-white/[0.04] border border-border rounded-xl mt-2 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-neutral-200 font-medium text-[11px]">Strict Data Minimization</span>
+                <span class="px-2 py-0.5 text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-md font-semibold">Active</span>
+              </div>
+              <p class="text-[11px] text-neutral-400 leading-normal">We do not sell your personal data or share user telemetry with third-party data brokers.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="pt-4 mt-3 border-t border-border">
+        <button type="button" onclick="closeLegalSheet()" class="w-full py-2.5 px-4 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-xl transition active:scale-[0.99]">
+          Understood
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    window.loginCaptchaWidgetId = null;
+    window.signupCaptchaWidgetId = null;
+
+    window.onloadCallback = function() {
+      const siteKey = "6LelN5YtAAAAAH5JYj1zsG00uEVBp7uD0Ql6B8TG";
+      if (document.getElementById('recaptcha-login')) {
+        window.loginCaptchaWidgetId = grecaptcha.render('recaptcha-login', {
+          'sitekey': siteKey,
+          'theme': 'dark'
+        });
+      }
+      if (document.getElementById('recaptcha-signup')) {
+        window.signupCaptchaWidgetId = grecaptcha.render('recaptcha-signup', {
+          'sitekey': siteKey,
+          'theme': 'dark'
+        });
+      }
+      setTimeout(window.syncHeight, 250);
+    };
+
+    window.addEventListener("mousemove", (e) => {
+      document.documentElement.style.setProperty("--mouse-x", `${e.clientX}px`);
+      document.documentElement.style.setProperty("--mouse-y", `${e.clientY}px`);
+    });
+
+    function togglePasswordVisibility(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (!input || !icon) return;
+
+      const isPassword = input.type === "password";
+      input.type = isPassword ? "text" : "password";
+      icon.setAttribute("data-lucide", isPassword ? "eye-off" : "eye");
+      lucide.createIcons();
+    }
+
+    // Custom Input Error System
+    window.setFieldError = function(inputId, errorId, message = "") {
+      const input = document.getElementById(inputId);
+      const errorEl = document.getElementById(errorId);
+      if (!input || !errorEl) return;
+
+      input.classList.add("input-error");
+      if (message) {
+        errorEl.querySelector("span").textContent = message;
+      }
+      errorEl.classList.add("active");
+
+      input.addEventListener("input", function onInputClear() {
+        input.classList.remove("input-error");
+        errorEl.classList.remove("active");
+        if (typeof window.syncHeight === "function") window.syncHeight();
+        input.removeEventListener("input", onInputClear);
+      });
+
+      if (typeof window.syncHeight === "function") window.syncHeight();
+    };
+
+    window.clearAllErrors = function() {
+      document.querySelectorAll(".custom-input").forEach(i => i.classList.remove("input-error"));
+      document.querySelectorAll(".field-error-msg").forEach(e => e.classList.remove("active"));
+      if (typeof window.syncHeight === "function") window.syncHeight();
+    };
+
+    // Caps Lock Warning
+    function setupCapsLockListener(inputId, warningId) {
+      const input = document.getElementById(inputId);
+      const warning = document.getElementById(warningId);
+      if (!input || !warning) return;
+
+      const checkCaps = (e) => {
+        if (e.getModifierState && e.getModifierState("CapsLock")) {
+          warning.classList.remove("hidden");
+          warning.classList.add("flex");
+        } else {
+          warning.classList.add("hidden");
+          warning.classList.remove("flex");
+        }
+        if (typeof window.syncHeight === "function") window.syncHeight();
+      };
+
+      input.addEventListener("keydown", checkCaps);
+      input.addEventListener("keyup", checkCaps);
+      input.addEventListener("blur", () => {
+        warning.classList.add("hidden");
+        warning.classList.remove("flex");
+        if (typeof window.syncHeight === "function") window.syncHeight();
+      });
+    }
+
+    setupCapsLockListener("login-password", "login-caps-warning");
+    setupCapsLockListener("signup-password", "signup-caps-warning");
+
+    // Password Strength Meter
+    const signupPasswordInput = document.getElementById("signup-password");
+    const strengthBar = document.getElementById("strength-bar");
+    const strengthLabel = document.getElementById("strength-label");
+    const ruleLength = document.getElementById("rule-length");
+    const ruleComplex = document.getElementById("rule-complex");
+
+    if (signupPasswordInput) {
+      signupPasswordInput.addEventListener("input", (e) => {
+        const val = e.target.value;
+        const hasLength = val.length >= 6;
+        const hasComplex = /[0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(val);
+        const hasUpperLower = /[a-z]/.test(val) && /[A-Z]/.test(val);
+
+        ruleLength.className = hasLength ? "text-emerald-400 font-semibold" : "text-neutral-500";
+        ruleComplex.className = hasComplex ? "text-emerald-400 font-semibold" : "text-neutral-500";
+
+        let score = 0;
+        if (hasLength) score++;
+        if (hasComplex) score++;
+        if (hasUpperLower) score++;
+        if (val.length >= 10) score++;
+
+        if (val.length === 0) {
+          strengthBar.style.width = "0%";
+          strengthBar.className = "strength-bar h-full bg-transparent";
+          strengthLabel.textContent = "Password strength";
+          strengthLabel.className = "text-neutral-500 font-medium";
+        } else if (score <= 1) {
+          strengthBar.style.width = "25%";
+          strengthBar.className = "strength-bar h-full bg-rose-500";
+          strengthLabel.textContent = "Weak";
+          strengthLabel.className = "text-rose-400 font-semibold";
+        } else if (score === 2) {
+          strengthBar.style.width = "50%";
+          strengthBar.className = "strength-bar h-full bg-amber-500";
+          strengthLabel.textContent = "Fair";
+          strengthLabel.className = "text-amber-400 font-semibold";
+        } else if (score === 3) {
+          strengthBar.style.width = "75%";
+          strengthBar.className = "strength-bar h-full bg-blue-500";
+          strengthLabel.textContent = "Good";
+          strengthLabel.className = "text-blue-400 font-semibold";
+        } else {
+          strengthBar.style.width = "100%";
+          strengthBar.className = "strength-bar h-full bg-emerald-500";
+          strengthLabel.textContent = "Strong";
+          strengthLabel.className = "text-emerald-400 font-semibold";
+        }
+
+        if (typeof window.syncHeight === "function") {
+          window.syncHeight();
+        }
+      });
+    }
+  </script>
+  <script src="https://www.google.com/recaptcha/api.js?onload=onloadCallback&render=explicit" async defer></script>
+
+  <!-- Morph & Height Synchronizer Engine -->
+  <script>
+    const track = document.getElementById("viewport-track");
+    const viewportWindow = document.getElementById("viewport-window");
+    const pageLogin = document.getElementById("page-login");
+    const pageSignup = document.getElementById("page-signup");
+    const tabPill = document.getElementById("tab-pill");
+    const tabBtnLogin = document.getElementById("tab-btn-login");
+    const tabBtnSignup = document.getElementById("tab-btn-signup");
+    const statusBox = document.getElementById("status-box");
+
+    window.syncHeight = function() {
+      const isSignup = window.location.hash === "#signup";
+      const targetPage = isSignup ? pageSignup : pageLogin;
+      if (targetPage && viewportWindow) {
+        viewportWindow.style.height = `${targetPage.scrollHeight}px`;
+      }
+    };
+
+    function syncRoute() {
+      const hash = window.location.hash || "#login";
+      const isSignup = hash === "#signup";
+      
+      statusBox.classList.add("hidden");
+      if (window.clearAllErrors) window.clearAllErrors();
+      document.title = isSignup ? "Sign Up - MConnect Hub" : "Sign In - MConnect Hub";
+
+      if (isSignup) {
+        track.style.transform = "translateX(-50%)";
+        pageLogin.classList.remove("active");
+        pageSignup.classList.add("active");
+
+        tabPill.style.transform = "translateX(97%)";
+        tabBtnLogin.className = "relative z-10 w-1/2 py-1.5 text-center text-xs font-semibold text-neutral-400 hover:text-white transition-colors duration-300 select-none";
+        tabBtnSignup.className = "relative z-10 w-1/2 py-1.5 text-center text-xs font-semibold text-white transition-colors duration-300 select-none";
+      } else {
+        track.style.transform = "translateX(0%)";
+        pageSignup.classList.remove("active");
+        pageLogin.classList.add("active");
+
+        tabPill.style.transform = "translateX(3%)";
+        tabBtnLogin.className = "relative z-10 w-1/2 py-1.5 text-center text-xs font-semibold text-white transition-colors duration-300 select-none";
+        tabBtnSignup.className = "relative z-10 w-1/2 py-1.5 text-center text-xs font-semibold text-neutral-400 hover:text-white transition-colors duration-300 select-none";
+      }
+
+      window.syncHeight();
+    }
+
+    window.addEventListener("hashchange", syncRoute);
+    window.addEventListener("DOMContentLoaded", () => {
+      syncRoute();
+      setTimeout(window.syncHeight, 150);
+    });
+    window.addEventListener("resize", window.syncHeight);
+  </script>
+
+  <!-- Legal Bottom Sheet Controls -->
+  <script>
+    const legalBackdrop = document.getElementById("legal-backdrop");
+    const legalSheet = document.getElementById("legal-sheet");
+    const sheetTitle = document.getElementById("sheet-title");
+    const sheetBodyWindow = document.getElementById("sheet-body-window");
+    const sheetTrack = document.getElementById("sheet-track");
+    const sheetPill = document.getElementById("sheet-pill");
+
+    const panels = {
+      tos: { index: 0, el: document.getElementById("sheet-panel-tos"), title: "Terms of Service", tab: document.getElementById("tab-tos") },
+      privacy: { index: 1, el: document.getElementById("sheet-panel-privacy"), title: "Privacy Policy", tab: document.getElementById("tab-privacy") },
+      cookies: { index: 2, el: document.getElementById("sheet-panel-cookies"), title: "Cookie Policy", tab: document.getElementById("tab-cookies") },
+      choices: { index: 3, el: document.getElementById("sheet-panel-choices"), title: "Your Privacy Choices", tab: document.getElementById("tab-choices") }
+    };
+
+    function syncSheetHeight(type) {
+      const activePanel = panels[type]?.el;
+      if (activePanel && sheetBodyWindow) {
+        sheetBodyWindow.style.height = `${activePanel.scrollHeight}px`;
+      }
+    }
+
+    function switchLegalTab(type) {
+      const current = panels[type] || panels.tos;
+      
+      sheetTrack.style.transform = `translateX(-${current.index * 25}%)`;
+      sheetPill.style.transform = `translateX(${current.index * 100}%)`;
+      sheetTitle.textContent = current.title;
+
+      Object.keys(panels).forEach(key => {
+        const item = panels[key];
+        if (key === type) {
+          item.el.classList.add("active");
+          item.tab.className = "relative z-10 flex-1 py-1.5 text-center text-xs font-semibold text-white transition-colors duration-300";
+        } else {
+          item.el.classList.remove("active");
+          item.tab.className = "relative z-10 flex-1 py-1.5 text-center text-xs font-semibold text-neutral-400 hover:text-white transition-colors duration-300";
+        }
+      });
+
+      syncSheetHeight(type);
+    }
+
+    function openLegalSheet(type = 'tos') {
+      legalBackdrop.classList.add("active");
+      document.body.style.overflow = "hidden";
+      switchLegalTab(type);
+
+      setTimeout(() => {
+        legalSheet.classList.add("active");
+        syncSheetHeight(type);
+      }, 10);
+    }
+
+    function closeLegalSheet() {
+      legalSheet.classList.remove("active");
+      setTimeout(() => {
+        legalBackdrop.classList.remove("active");
+        document.body.style.overflow = "";
+      }, 250);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeLegalSheet();
+    });
+  </script>
+
+  <!-- Firebase Auth Module with Input Validations -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+    import { 
+      getAuth, 
+      signInWithEmailAndPassword, 
+      createUserWithEmailAndPassword, 
+      signInWithPopup, 
+      GoogleAuthProvider, 
+      OAuthProvider 
+    } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGQJgQyLE9efEXiVU-HteM4dXmvZQe-0I",
+      authDomain: "maliqid.firebaseapp.com",
+      projectId: "maliqid",
+      storageBucket: "maliqid.firebasestorage.app",
+      messagingSenderId: "239060557667",
+      appId: "1:239060557667:web:281531f61c045f826bbd56",
+      measurementId: "G-V35RHLN502"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const googleProvider = new GoogleAuthProvider();
+    const appleProvider = new OAuthProvider('apple.com');
+    const microsoftProvider = new OAuthProvider('microsoft.com');
+
+    const statusBox = document.getElementById("status-box");
+
+    function showStatus(message, isError = false) {
+      statusBox.classList.remove("hidden", "bg-rose-950/40", "text-rose-400", "border-rose-900/50", "bg-emerald-950/40", "text-emerald-400", "border-emerald-900/50");
+      statusBox.classList.add(
+        "border",
+        isError ? "bg-rose-950/40" : "bg-emerald-950/40",
+        isError ? "text-rose-400" : "text-emerald-400",
+        isError ? "border-rose-900/50" : "border-emerald-900/50"
+      );
+      statusBox.textContent = message;
+      if (typeof window.syncHeight === "function") {
+        window.syncHeight();
+      }
+    }
+
+    function setButtonLoading(btn, isLoading, originalText = "Submit") {
+      if (!btn) return;
+      btn.disabled = isLoading;
+      if (isLoading) {
+        btn.innerHTML = `<svg class="spinner w-4 h-4 text-current" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>Processing...</span>`;
+      } else {
+        btn.innerHTML = `<span class="btn-text">${originalText}</span>`;
+      }
+    }
+
+    function validateEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    async function handleOAuth(provider, name) {
+      try {
+        await signInWithPopup(auth, provider);
+        showStatus(`${name} authentication successful! Redirecting...`, false);
+        setTimeout(() => window.location.href = "/", 1200);
+      } catch (err) {
+        showStatus(err.message.replace("Firebase: ", ""), true);
+      }
+    }
+
+    document.querySelectorAll(".btn-oauth-google").forEach(btn => {
+      btn.addEventListener("click", () => handleOAuth(googleProvider, "Google"));
+    });
+    document.querySelectorAll(".btn-oauth-apple").forEach(btn => {
+      btn.addEventListener("click", () => handleOAuth(appleProvider, "Apple"));
+    });
+    document.querySelectorAll(".btn-oauth-ms").forEach(btn => {
+      btn.addEventListener("click", () => handleOAuth(microsoftProvider, "Microsoft"));
+    });
+
+    // Login Form Submit with Custom Input Error Highlight
+    const loginForm = document.getElementById("login-form");
+    const btnLoginSubmit = document.getElementById("btn-login-submit");
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+
+      let hasError = false;
+
+      if (!email) {
+        window.setFieldError("login-email", "error-login-email", "Email address is required");
+        hasError = true;
+      } else if (!validateEmail(email)) {
+        window.setFieldError("login-email", "error-login-email", "Please enter a valid email address");
+        hasError = true;
+      }
+
+      if (!password) {
+        window.setFieldError("login-password", "error-login-password", "Password is required");
+        hasError = true;
+      }
+
+      if (hasError) return;
+
+      let captchaResponse = "";
+      if (typeof grecaptcha !== "undefined" && window.loginCaptchaWidgetId !== null) {
+        captchaResponse = grecaptcha.getResponse(window.loginCaptchaWidgetId);
+      }
+
+      if (!captchaResponse) {
+        showStatus("Please complete the reCAPTCHA verification.", true);
+        return;
+      }
+
+      setButtonLoading(btnLoginSubmit, true, "Sign In");
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        showStatus("Signed in successfully! Redirecting...", false);
+        setTimeout(() => window.location.href = "/", 1200);
+      } catch (err) {
+        showStatus(err.message.replace("Firebase: ", ""), true);
+        if (window.loginCaptchaWidgetId !== null) grecaptcha.reset(window.loginCaptchaWidgetId);
+        setButtonLoading(btnLoginSubmit, false, "Sign In");
+      }
+    });
+
+    // Signup Form Submit with Custom Input Error Highlight
+    const signupForm = document.getElementById("signup-form");
+    const btnSignupSubmit = document.getElementById("btn-signup-submit");
+
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("signup-email").value.trim();
+      const password = document.getElementById("signup-password").value;
+      const confirmPassword = document.getElementById("signup-confirm-password").value;
+
+      let hasError = false;
+
+      if (!email) {
+        window.setFieldError("signup-email", "error-signup-email", "Email address is required");
+        hasError = true;
+      } else if (!validateEmail(email)) {
+        window.setFieldError("signup-email", "error-signup-email", "Please enter a valid email address");
+        hasError = true;
+      }
+
+      if (!password) {
+        window.setFieldError("signup-password", "error-signup-password", "Password is required");
+        hasError = true;
+      } else if (password.length < 6) {
+        window.setFieldError("signup-password", "error-signup-password", "Password must be at least 6 characters");
+        hasError = true;
+      }
+
+      if (!confirmPassword) {
+        window.setFieldError("signup-confirm-password", "error-signup-confirm", "Please confirm your password");
+        hasError = true;
+      } else if (password !== confirmPassword) {
+        window.setFieldError("signup-confirm-password", "error-signup-confirm", "Passwords do not match");
+        hasError = true;
+      }
+
+      if (hasError) return;
+
+      let captchaResponse = "";
+      if (typeof grecaptcha !== "undefined" && window.signupCaptchaWidgetId !== null) {
+        captchaResponse = grecaptcha.getResponse(window.signupCaptchaWidgetId);
+      }
+
+      if (!captchaResponse) {
+        showStatus("Please complete the reCAPTCHA verification.", true);
+        return;
+      }
+
+      setButtonLoading(btnSignupSubmit, true, "Create Account");
+
+      try {
+        await createUserWithEmailAndPassword(auth, email, password);
+        showStatus("Account created successfully! Redirecting...", false);
+        setTimeout(() => window.location.href = "/", 1200);
+      } catch (err) {
+        showStatus(err.message.replace("Firebase: ", ""), true);
+        if (window.signupCaptchaWidgetId !== null) grecaptcha.reset(window.signupCaptchaWidgetId);
+        setButtonLoading(btnSignupSubmit, false, "Create Account");
+      }
+    });
+  </script>
+</body>
+</html>

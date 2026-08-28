@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Games Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+          colors: {
+            border: 'rgba(255, 255, 255, 0.08)',
+            input: 'rgba(255, 255, 255, 0.05)',
+            background: '#0d0d0d',
+            foreground: '#ffffff',
+            card: '#141414',
+            muted: '#888888',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --card-bg: #141414;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.18);
+    }
+    body { 
+      background-color: var(--bg); 
+      color: #fff; 
+      font-family: 'Plus Jakarta Sans', sans-serif; 
+      overflow-x: hidden; 
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      padding-bottom: 110px; /* Jarak aman agar konten bawah tidak tertutup iklan pinned */
+    }
+    
+    .vault-card { 
+      background: #141414; 
+      border: 1px solid rgba(255, 255, 255, .08); 
+      border-radius: 16px; 
+      transition: border-color .18s ease, transform .18s ease, background .18s ease; 
+    }
+    .vault-card:hover { 
+      border-color: rgba(255, 255, 255, .18); 
+      transform: translateY(-2px); 
+      background: #171717; 
+    }
+
+    .footer-box {
+      background: #141414;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    .search-input, .custom-textarea { 
+      background: rgba(255, 255, 255, 0.05); 
+      border: 1px solid rgba(255, 255, 255, 0.08); 
+      color: #fff; 
+      outline: none; 
+      transition: all 0.25s ease;
+    }
+    .search-input::placeholder, .custom-textarea::placeholder { color: #666; }
+    .search-input:focus, .custom-textarea:focus { 
+      border-color: rgba(255, 255, 255, 0.3); 
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+    }
+
+    .custom-dropdown-menu {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1), transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .custom-dropdown-menu.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .bottom-sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .bottom-sheet-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet-content {
+      transform: translateY(100%);
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .bottom-sheet-content.active {
+      transform: translateY(0%);
+    }
+
+    .sheet-body-window {
+      position: relative;
+      overflow: hidden;
+      transition: height 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: height;
+    }
+
+    .sheet-track {
+      display: flex;
+      width: 400%;
+      transform: translateX(0%);
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+
+    .sheet-tab-panel {
+      width: 25%;
+      flex-shrink: 0;
+      opacity: 0.2;
+      transform: scale(0.98);
+      filter: blur(3px);
+      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s ease;
+    }
+
+    .sheet-tab-panel.active {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0px);
+    }
+
+    .sheet-pill-bg {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      width: calc(25% - 4px);
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      animation: spin 0.8s linear infinite;
+    }
+
+    /* Side Banner Ads Styling */
+    .side-ad-banner {
+      position: fixed;
+      top: 100px;
+      width: 130px;
+      height: 520px;
+      z-index: 30;
+      display: none;
+    }
+    @media (min-width: 1380px) {
+      .side-ad-banner {
+        display: block;
+      }
+    }
+    .side-ad-left { left: 24px; }
+    .side-ad-right { right: 24px; }
+    .side-ad-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    /* Bottom Pinned Ad Banner (Menggunakan gambar Starlink kamu) */
+    .bottom-pinned-ad {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(13, 13, 13, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 6px 12px;
+      z-index: 9999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 14px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.9);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      max-width: 95vw;
+    }
+    .bottom-pinned-ad.hidden-ad {
+      transform: translateX(-50%) translateY(150%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .bottom-pinned-ad img {
+      max-height: 52px;
+      width: auto;
+      max-width: 650px;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-white selection:text-black">
+
+  <!-- SIDE ADVERTISEMENT BANNERS (Kiri & Kanan) -->
+  <aside class="side-ad-banner side-ad-left" aria-label="Advertisement">
+    <a href="https://www.citilink.co.id/?utm_source=Kompas&utm_medium=media_barter&utm_campaign=Rute_Bandung&utm_term=Skin_ads" target="_blank" rel="noopener noreferrer">
+      <img src="https://tpc.googlesyndication.com/simgad/7236453808557402150" alt="Citilink Advertisement">
+    </a>
+  </aside>
+
+  <aside class="side-ad-banner side-ad-right" aria-label="Advertisement">
+    <a href="https://www.citilink.co.id/?utm_source=Kompas&utm_medium=media_barter&utm_campaign=Rute_Bandung&utm_term=Skin_ads" target="_blank" rel="noopener noreferrer">
+      <img src="https://tpc.googlesyndication.com/simgad/7236453808557402150" alt="Citilink Advertisement">
+    </a>
+  </aside>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-6 py-8 z-10 flex flex-col">
+    
+    <!-- VIEW 1: HOME / GAMES DIRECTORY -->
+    <div id="home-view" class="flex-1">
+      <!-- Search & Filter Controls -->
+      <div class="sticky top-0 z-40 mb-6 py-3 bg-[#0d0d0d]/90 backdrop-blur-md border-b border-border">
+        <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
+          
+          <!-- Search Bar -->
+          <div class="relative flex-1">
+            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500"></i>
+            <input id="game-search" class="search-input w-full rounded-xl pl-11 pr-4 py-3 text-xs" type="search" placeholder="Search game or developer...">
+          </div>
+
+          <!-- Sort Filter Dropdown -->
+          <div class="relative custom-dropdown md:w-48" id="sort-filter">
+            <button type="button" class="w-full px-3.5 py-3 text-xs bg-input border border-border rounded-xl text-white flex items-center justify-between hover:border-white/30 transition-colors">
+              <span class="selected-text flex items-center gap-2">
+                <i data-lucide="shuffle" class="w-3.5 h-3.5 text-neutral-400"></i> Random / Shuffle
+              </span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-muted transition-transform duration-200 icon-arrow"></i>
+            </button>
+            <div class="custom-dropdown-menu absolute left-0 right-0 top-full mt-1.5 z-50 bg-[#171717] border border-border rounded-xl shadow-2xl py-1 overflow-hidden">
+              <div class="dropdown-item px-3.5 py-2 text-xs text-white bg-white/10 cursor-pointer transition-colors" data-value="random">Random / Shuffle</div>
+              <div class="dropdown-item px-3.5 py-2 text-xs text-neutral-300 hover:bg-white/10 hover:text-white cursor-pointer transition-colors" data-value="az">Name (A–Z)</div>
+              <div class="dropdown-item px-3.5 py-2 text-xs text-neutral-300 hover:bg-white/10 hover:text-white cursor-pointer transition-colors" data-value="za">Name (Z–A)</div>
+            </div>
+          </div>
+
+          <!-- Reshuffle Button -->
+          <button onclick="reshuffleGames()" title="Shuffle Games" class="px-3.5 py-3 text-xs bg-input border border-border rounded-xl text-neutral-300 hover:text-white hover:border-white/30 transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="dices" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Shuffle</span>
+          </button>
+
+          <!-- Report Problem Button -->
+          <button type="button" onclick="openReportSheet()" title="Report Problem" class="px-3.5 py-3 text-xs bg-input border border-border rounded-xl text-neutral-300 hover:text-rose-400 hover:border-rose-500/30 transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+            <i data-lucide="flag" class="w-3.5 h-3.5 text-rose-500"></i>
+            <span class="hidden sm:inline">Report Problem</span>
+          </button>
+
+          <!-- Games Counter -->
+          <div id="game-stats" class="flex items-center px-2 text-xs text-muted whitespace-nowrap self-end md:self-center"></div>
+        </div>
+      </div>
+
+      <!-- Games Grid -->
+      <section id="game-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- Game cards render dynamically here -->
+      </section>
+    </div>
+
+    <!-- VIEW 2: GAME PLAYER VIEW -->
+    <div id="game-view" class="hidden flex-1">
+      <div class="flex items-center justify-between mb-4">
+        <button onclick="renderHome()" class="px-4 py-2.5 text-xs font-medium rounded-xl border border-border bg-white/5 hover:bg-white/10 hover:border-white/20 text-white transition-all flex items-center gap-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Games
+        </button>
+        <button onclick="toggleFullscreen()" class="px-4 py-2.5 text-xs font-medium rounded-xl bg-white text-black hover:bg-neutral-200 transition-all flex items-center gap-2 cursor-pointer">
+          <i data-lucide="maximize" class="w-4 h-4"></i> Fullscreen
+        </button>
+      </div>
+
+      <!-- Game Frame Container -->
+      <div id="game-iframe-container" class="w-full h-[78vh] rounded-2xl overflow-hidden border border-border bg-black shadow-2xl relative"></div>
+
+      <!-- Game Details Info -->
+      <div class="mt-6 p-6 rounded-2xl border border-border bg-[#141414]">
+        <div class="flex items-center gap-3 mb-2">
+          <h2 id="game-title" class="text-xl sm:text-2xl font-bold text-white tracking-tight">Game Title</h2>
+          <span id="game-dev" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-neutral-300 font-medium">Developer</span>
+        </div>
+        <p id="game-desc" class="text-xs sm:text-sm text-muted leading-relaxed">Game description will appear here.</p>
+      </div>
+    </div>
+
+    <!-- Kotak Footer -->
+    <div class="footer-box px-6 py-4 flex flex-col items-center justify-between gap-2.5 text-xs mt-12 w-full">
+      <div class="w-full flex items-center justify-between">
+        <div class="flex items-center gap-2 font-medium">
+          <img src="https://www.gstatic.com/devrel-devsite/prod/v8c5e9c8e09d4f0c961905721a95aa2027138cb55ec6e1fa60fd7aaa3726ca05f/firebase/images/touchicon-180.png" alt="Firebase" class="w-4 h-4 object-contain" />
+          <span class="text-[11px] text-neutral-400">Secured by <span class="text-white font-semibold">Firebase</span></span>
+        </div>
+
+        <button type="button" onclick="openLegalSheet('choices')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-border text-neutral-300 hover:text-white transition group select-none">
+          <span class="text-[10px] font-semibold">Your Privacy Choices</span>
+          <img src="https://www.cylab.cmu.edu/_files/images/news/2023/0410-hd-privacy-choices-icon.png" alt="Privacy Choices Icon" class="h-3.5 w-auto object-contain group-hover:scale-105 transition-transform" />
+        </button>
+      </div>
+
+      <div class="w-full flex items-center justify-center gap-3 text-[11px] text-neutral-500 pt-1">
+        <button type="button" onclick="openLegalSheet('tos')" class="hover:text-neutral-300 transition">Terms of Service</button>
+        <span>•</span>
+        <button type="button" onclick="openLegalSheet('privacy')" class="hover:text-neutral-300 transition">Privacy Policy</button>
+        <span>•</span>
+        <button type="button" onclick="openLegalSheet('cookies')" class="hover:text-neutral-300 transition">Cookies</button>
+      </div>
+
+      <div class="w-full text-center text-[10px] text-neutral-600">
+        &copy; 2026 ByteCorp. All rights reserved.
+      </div>
+    </div>
+
+  </main>
+
+  <!-- BOTTOM PINNED AD BANNER (Menggunakan gambar Starlink yang kamu berikan) -->
+  <aside id="bottom-ad" class="bottom-pinned-ad" aria-label="Advertisement">
+    <div class="relative flex justify-center items-center">
+      <a href="https://starlink.com/id/residential?referral=RC-1195276-75811-68&utm_source=google&utm_medium=paid&utm_campaign=sls_id_dis_ggl_ptg_imk&utm_content=sls_id_dis_ggl_ptg_imk_res_gvp_v4s_stc_id-id_egn-tealsky&gad_source=5&gad_campaignid=22239982748&gclid=CjwKCAjwwL_UBhAjEiwAEhuT5ASNQ6bXcDgvJq0JI266IaRokC4d1IvGTjbzpXKHlJHbQvYlKNCHiRoC5_sQAvD_BwE" target="_blank" rel="noopener noreferrer">
+        <img src="https://s6.imgcdn.dev/YE2xag.jpg" alt="Starlink Advertisement" onerror="this.src='https://placehold.co/600x60/141414/ffffff?text=Starlink+High-Speed+Internet';">
+      </a>
+      <button onclick="hideBottomAd()" title="Close Ad" class="absolute -right-3 -top-3 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white p-1 rounded-full border border-white/20 shadow transition cursor-pointer">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= REPORT PROBLEM POPUP BOTTOM SHEET ================= -->
+  <div id="report-backdrop" class="bottom-sheet-backdrop fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end justify-center" onclick="closeReportSheet(event)">
+    <div id="report-sheet" class="bottom-sheet-content bg-[#141414] border-t border-x border-white/10 w-full max-w-lg rounded-t-[28px] p-6 pb-8 shadow-2xl flex flex-col" onclick="event.stopPropagation()">
+      
+      <div class="w-full flex justify-center pb-4 cursor-pointer" onclick="closeReportSheet()">
+        <div class="w-12 h-1.5 bg-white/30 rounded-full hover:bg-white/50 transition"></div>
+      </div>
+
+      <div class="flex items-center justify-between border-b border-border pb-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-white tracking-tight">Report a Problem</h2>
+          <p class="text-[11px] text-neutral-400">Found a bug or broken game? Let us know.</p>
+        </div>
+        <button type="button" onclick="closeReportSheet()" class="p-1.5 rounded-full bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="report-form" onsubmit="submitReport(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-medium text-neutral-400 mb-1">Describe the issue</label>
+          <textarea id="report-text" rows="4" required placeholder="Explain what went wrong or which game isn't loading..." class="custom-textarea w-full rounded-xl p-3 text-xs resize-none"></textarea>
+        </div>
+
+        <div id="report-status" class="hidden text-xs p-3 rounded-xl border"></div>
+
+        <div class="pt-2">
+          <button type="submit" id="btn-report-submit" class="w-full py-2.5 px-4 bg-white text-black hover:bg-neutral-200 text-xs font-semibold rounded-xl transition flex items-center justify-center gap-2 active:scale-[0.99] cursor-pointer">
+            <span class="btn-text">Submit Report</span>
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ================= LEGAL BOTTOM SHEET MODAL POPUP ================= -->
+  <div id="legal-backdrop" class="bottom-sheet-backdrop fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end justify-center" onclick="closeLegalSheet(event)">
+    <div id="legal-sheet" class="bottom-sheet-content bg-[#141414] border-t border-x border-white/10 w-full max-w-lg rounded-t-[28px] p-6 pb-8 shadow-2xl flex flex-col" onclick="event.stopPropagation()">
+      
+      <div class="w-full flex justify-center pb-4 cursor-pointer" onclick="closeLegalSheet()">
+        <div class="w-12 h-1.5 bg-white/30 rounded-full hover:bg-white/50 transition"></div>
+      </div>
+
+      <div class="flex items-center justify-between border-b border-border pb-3 mb-4">
+        <div>
+          <h2 id="sheet-title" class="text-base font-bold text-white tracking-tight">Terms of Service</h2>
+          <p class="text-[11px] text-neutral-400">Games Center Legal & Policies</p>
+        </div>
+        <button type="button" onclick="closeLegalSheet()" class="p-1.5 rounded-full bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="relative flex items-center mb-4 bg-white/[0.03] p-1 rounded-xl border border-border">
+        <div id="sheet-pill" class="sheet-pill-bg left-1"></div>
+        <button type="button" id="tab-tos" onclick="switchLegalTab('tos')" class="relative z-10 flex-1 py-1.5 text-center text-xs font-semibold text-white transition-colors duration-300">Terms</button>
+        <button type="button" id="tab-privacy" onclick="switchLegalTab('privacy')" class="relative z-10 flex-1 py-1.5 text-center text-xs font-semibold text-neutral-400 hover:text-white transition-colors duration-300">Privacy</button>
+        <button type="button" id="tab-cookies" onclick="switchLegalTab('cookies')" class="relative z-10 flex-1 py-1.5 text-center text-xs font-semibold text-neutral-400 hover:text-white transition-colors duration-300">Cookies</button>
+        <button type="button" id="tab-choices" onclick="switchLegalTab('choices')" class="relative z-10 flex-1 py-1.5 text-center text-xs font-semibold text-neutral-400 hover:text-white transition-colors duration-300">Choices</button>
+      </div>
+
+      <div id="sheet-body-window" class="sheet-body-window">
+        <div id="sheet-track" class="sheet-track">
+          
+          <div id="sheet-panel-tos" class="sheet-tab-panel active pr-3 text-xs text-neutral-300 space-y-2.5 leading-relaxed">
+            <p class="font-semibold text-white">1. Acceptance of Terms</p>
+            <p>By accessing and using Games Center, you agree to comply with and be bound by these Terms of Service. If you disagree, please refrain from using the platform.</p>
+            <p class="font-semibold text-white pt-1">2. Account Responsibility</p>
+            <p>You are responsible for maintaining the confidentiality of your authentication credentials and for all activities that occur under your account.</p>
+            <p class="font-semibold text-white pt-1">3. Acceptable Use</p>
+            <p>You agree not to abuse, compromise platform integrity, or use automated scrapers without prior authorization.</p>
+          </div>
+
+          <div id="sheet-panel-privacy" class="sheet-tab-panel px-1.5 text-xs text-neutral-300 space-y-2.5 leading-relaxed">
+            <p class="font-semibold text-white">1. Information We Collect</p>
+            <p>We only collect essential authentication information (email, username, and provider tokens) necessary to facilitate access to platform utilities.</p>
+            <p class="font-semibold text-white pt-1">2. Security Architecture</p>
+            <p>Data transmission is encrypted via standard TLS protocols, and authentications are backed by enterprise-grade infrastructure.</p>
+            <p class="font-semibold text-white pt-1">3. Third-Party Integrations</p>
+            <p>OAuth authentication is handled securely with providers such as Google, Apple, and Microsoft.</p>
+          </div>
+
+          <div id="sheet-panel-cookies" class="sheet-tab-panel px-1.5 text-xs text-neutral-300 space-y-2.5 leading-relaxed">
+            <p class="font-semibold text-white">1. Essential Cookies</p>
+            <p>We use essential cookies strictly to maintain user authentication sessions and prevent CSRF attacks.</p>
+            <p class="font-semibold text-white pt-1">2. Preferences & Control</p>
+            <p>You can adjust cookie settings via your browser preferences at any time, though disabling essential cookies may impact authentication persistence.</p>
+          </div>
+
+          <div id="sheet-panel-choices" class="sheet-tab-panel pl-3 text-xs text-neutral-300 space-y-2.5 leading-relaxed">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="font-semibold text-white">Your Privacy Choices & Opt-Out</span>
+              <img src="https://www.cylab.cmu.edu/_files/images/news/2023/0410-hd-privacy-choices-icon.png" alt="Privacy Choices Icon" class="h-3 w-auto object-contain" />
+            </div>
+            <p>Under global privacy regulations (such as CCPA/CPRA and GDPR), you have the right to opt out of the sale or sharing of your personal data and targeted advertising.</p>
+            <div class="p-3 bg-white/[0.04] border border-border rounded-xl mt-2 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-neutral-200 font-medium text-[11px]">Strict Data Minimization</span>
+                <span class="px-2 py-0.5 text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-md font-semibold">Active</span>
+              </div>
+              <p class="text-[11px] text-neutral-400 leading-normal">We do not sell your personal data or share user telemetry with third-party data brokers.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="pt-4 mt-3 border-t border-border">
+        <button type="button" onclick="closeLegalSheet()" class="w-full py-2.5 px-4 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-xl transition active:scale-[0.99]">
+          Understood
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SCRIPT LOGIKA GAME, DROPDOWN, REPORT SHEET & LEGAL SHEET -->
+  <script>
+    let gamesData = [];
+    let currentSort = 'random';
+
+    function hideBottomAd() {
+      const ad = document.getElementById('bottom-ad');
+      if (ad) ad.classList.add('hidden-ad');
+    }
+
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    async function loadGames() {
+      try {
+        const response = await fetch('https://raw.githubusercontent.com/maliqarezki/game-databse/refs/heads/main/games.json');
+        if (!response.ok) throw new Error("HTTP error " + response.status);
+        const rawData = await response.json();
+        gamesData = shuffleArray(rawData);
+      } catch (error) {
+        console.warn("Failed to fetch JSON, using fallback dataset:", error);
+        gamesData = shuffleArray([
+          { "nama": "Kour.io", "deskripsi": "The #1 Multiplayer FPS Game.", "thumbnail": "https://kour.io/res/scopeditems/kour.io.png", "embed_url": "https://kour.io/", "developer": { "nama": "LEGiON Studio" } },
+          { "nama": "FoodStars.io", "deskripsi": "3D Multiplayer Survival/Tycoon Game.", "thumbnail": "https://foodstars.io/res/scopeditems/foodstars.io.png", "embed_url": "https://foodstars.io/", "developer": { "nama": "LEGiON Studio" } }
+        ]);
+      }
+      handleRouting();
+    }
+
+    function createSlug(name) {
+      return (name || '').toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
+    }
+
+    function reshuffleGames() {
+      gamesData = shuffleArray(gamesData);
+      renderHome();
+    }
+
+    function renderHome() {
+      window.location.hash = '';
+      const homeView = document.getElementById('home-view');
+      const gameView = document.getElementById('game-view');
+      const iframeContainer = document.getElementById('game-iframe-container');
+
+      if (homeView) homeView.classList.remove('hidden');
+      if (gameView) gameView.classList.add('hidden');
+      if (iframeContainer) iframeContainer.innerHTML = '';
+
+      const grid = document.getElementById('game-grid');
+      const searchInput = document.getElementById('game-search');
+      const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+      let filtered = gamesData.filter(game => {
+        const devName = game.developer ? game.developer.nama : '';
+        const haystack = `${game.nama} ${game.deskripsi} ${devName}`.toLowerCase();
+        return !q || haystack.includes(q);
+      });
+
+      if (currentSort === 'az') {
+        filtered.sort((a, b) => a.nama.localeCompare(b.nama));
+      } else if (currentSort === 'za') {
+        filtered.sort((a, b) => b.nama.localeCompare(a.nama));
+      }
+
+      const stats = document.getElementById('game-stats');
+      if (stats) {
+        stats.textContent = `${filtered.length} game${filtered.length === 1 ? '' : 's'}`;
+      }
+
+      let html = '';
+      filtered.forEach((game) => {
+        const slug = createSlug(game.nama);
+        const devName = game.developer ? game.developer.nama : 'Game';
+
+        html += `
+          <div onclick="window.location.hash='${slug}'" 
+               class="vault-card p-4 min-h-[220px] flex flex-col cursor-pointer group">
+            <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-white/5 mb-3 border border-border">
+              <img src="${game.thumbnail}" alt="${game.nama}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.src='https://placehold.co/600x400/141414/ffffff?text=Game'">
+            </div>
+            <div class="text-[10px] uppercase tracking-[.12em] text-neutral-500 font-semibold">${devName}</div>
+            <h3 class="text-sm font-semibold mt-1 mb-1 text-white group-hover:text-white/90">${game.nama}</h3>
+            <p class="text-xs text-muted leading-relaxed line-clamp-2 flex-1">${game.deskripsi}</p>
+            <div class="flex items-center justify-between gap-3 mt-3 pt-3 border-t border-border text-[11px] font-semibold">
+              <span class="text-neutral-300 group-hover:text-white">Play Game</span>
+              <span class="text-neutral-500 group-hover:translate-x-0.5 transition-transform">↗</span>
+            </div>
+          </div>
+        `;
+      });
+
+      if (grid) {
+        grid.innerHTML = html || `<div class="col-span-full py-12 text-center text-xs text-muted">No games found matching "${q}".</div>`;
+      }
+
+      lucide.createIcons();
+    }
+
+    async function renderGame(slug) {
+      const game = gamesData.find(g => createSlug(g.nama) === slug);
+      if (!game) return renderHome();
+
+      const homeView = document.getElementById('home-view');
+      const gameView = document.getElementById('game-view');
+
+      if (homeView) homeView.classList.add('hidden');
+      if (gameView) gameView.classList.remove('hidden');
+
+      const titleEl = document.getElementById('game-title');
+      const descEl = document.getElementById('game-desc');
+      const devEl = document.getElementById('game-dev');
+
+      if (titleEl) titleEl.innerText = game.nama;
+      if (descEl) descEl.innerText = game.deskripsi;
+      if (devEl) devEl.innerText = game.developer ? game.developer.nama : 'Game';
+
+      const container = document.getElementById('game-iframe-container');
+      if (!container) return;
+
+      if (game.embed_url.includes('raw.githubusercontent.com')) {
+        container.innerHTML = `
+          <div class="flex items-center justify-center h-full text-xs text-muted">
+            <i data-lucide="loader-2" class="w-5 h-5 animate-spin mr-2"></i> Loading raw game code...
+          </div>`;
+        lucide.createIcons();
+
+        try {
+          const res = await fetch(game.embed_url);
+          const htmlText = await res.text();
+
+          const iframe = document.createElement('iframe');
+          iframe.style.width = '100%';
+          iframe.style.height = '100%';
+          iframe.style.border = 'none';
+          iframe.setAttribute('allowfullscreen', 'true');
+          iframe.srcdoc = htmlText;
+
+          container.innerHTML = '';
+          container.appendChild(iframe);
+        } catch (err) {
+          container.innerHTML = `
+            <div class="flex items-center justify-center h-full text-xs text-rose-500">
+              Failed to load game from GitHub Raw source.
+            </div>`;
+        }
+      } else {
+        container.innerHTML = `<iframe src="${game.embed_url}" class="w-full h-full border-0" allowfullscreen></iframe>`;
+      }
+      lucide.createIcons();
+    }
+
+    function toggleFullscreen() {
+      const el = document.getElementById('game-iframe-container');
+      if (!el) return;
+      if (!document.fullscreenElement) {
+        el.requestFullscreen().catch(err => alert(`Fullscreen error: ${err.message}`));
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    function setupDropdowns() {
+      document.querySelectorAll('.custom-dropdown').forEach(dropdown => {
+        const button = dropdown.querySelector('button');
+        const menu = dropdown.querySelector('.custom-dropdown-menu');
+        const arrow = dropdown.querySelector('.icon-arrow');
+        const items = dropdown.querySelectorAll('.dropdown-item');
+        const selectedText = dropdown.querySelector('.selected-text');
+
+        if (!button || !menu) return;
+
+        button.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = menu.classList.contains('open');
+          document.querySelectorAll('.custom-dropdown-menu').forEach(m => m.classList.remove('open'));
+          document.querySelectorAll('.icon-arrow').forEach(a => a.style.transform = 'rotate(0deg)');
+
+          if (!isOpen) {
+            menu.classList.add('open');
+            if (arrow) arrow.style.transform = 'rotate(180deg)';
+          }
+        });
+
+        items.forEach(item => {
+          item.addEventListener('click', () => {
+            currentSort = item.getAttribute('data-value');
+            if (selectedText) selectedText.innerText = item.innerText;
+
+            items.forEach(i => {
+              i.classList.remove('text-white', 'bg-white/10');
+              i.classList.add('text-neutral-300');
+            });
+            item.classList.add('text-white', 'bg-white/10');
+            item.classList.remove('text-neutral-300');
+
+            menu.classList.remove('open');
+            if (arrow) arrow.style.transform = 'rotate(0deg)';
+
+            if (currentSort === 'random') {
+              gamesData = shuffleArray(gamesData);
+            }
+            renderHome();
+          });
+        });
+      });
+
+      document.addEventListener('click', () => {
+        document.querySelectorAll('.custom-dropdown-menu').forEach(m => m.classList.remove('open'));
+        document.querySelectorAll('.icon-arrow').forEach(a => a.style.transform = 'rotate(0deg)');
+      });
+    }
+
+    /* Report Problem Sheet Controls */
+    const reportBackdrop = document.getElementById("report-backdrop");
+    const reportSheet = document.getElementById("report-sheet");
+
+    function openReportSheet() {
+      if (!reportBackdrop || !reportSheet) return;
+      reportBackdrop.classList.add("active");
+      document.body.style.overflow = "hidden";
+      setTimeout(() => {
+        reportSheet.classList.add("active");
+      }, 10);
+    }
+
+    function closeReportSheet() {
+      if (!reportBackdrop || !reportSheet) return;
+      reportSheet.classList.remove("active");
+      setTimeout(() => {
+        reportBackdrop.classList.remove("active");
+        document.body.style.overflow = "";
+        document.getElementById("report-form").reset();
+        document.getElementById("report-status").classList.add("hidden");
+      }, 250);
+    }
+
+    function submitReport(e) {
+      e.preventDefault();
+      const text = document.getElementById("report-text").value.trim();
+      const btn = document.getElementById("btn-report-submit");
+      const statusBox = document.getElementById("report-status");
+
+      if (!text) return;
+
+      btn.disabled = true;
+      btn.innerHTML = `<svg class="spinner w-4 h-4 text-current" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>Submitting...</span>`;
+
+      setTimeout(() => {
+        statusBox.classList.remove("hidden");
+        statusBox.classList.add("bg-emerald-950/40", "text-emerald-400", "border-emerald-900/50");
+        statusBox.textContent = "Thank you! Your report has been successfully submitted.";
+        
+        btn.disabled = false;
+        btn.innerHTML = `<span class="btn-text">Submit Report</span>`;
+
+        setTimeout(() => {
+          closeReportSheet();
+        }, 1800);
+      }, 1000);
+    }
+
+    /* Legal Bottom Sheet Controls */
+    const legalBackdrop = document.getElementById("legal-backdrop");
+    const legalSheet = document.getElementById("legal-sheet");
+    const sheetTitle = document.getElementById("sheet-title");
+    const sheetBodyWindow = document.getElementById("sheet-body-window");
+    const sheetTrack = document.getElementById("sheet-track");
+    const sheetPill = document.getElementById("sheet-pill");
+
+    const panels = {
+      tos: { index: 0, el: document.getElementById("sheet-panel-tos"), title: "Terms of Service", tab: document.getElementById("tab-tos") },
+      privacy: { index: 1, el: document.getElementById("sheet-panel-privacy"), title: "Privacy Policy", tab: document.getElementById("tab-privacy") },
+      cookies: { index: 2, el: document.getElementById("sheet-panel-cookies"), title: "Cookie Policy", tab: document.getElementById("tab-cookies") },
+      choices: { index: 3, el: document.getElementById("sheet-panel-choices"), title: "Your Privacy Choices", tab: document.getElementById("tab-choices") }
+    };
+
+    function syncSheetHeight(type) {
+      const activePanel = panels[type]?.el;
+      if (activePanel && sheetBodyWindow) {
+        sheetBodyWindow.style.height = `${activePanel.scrollHeight}px`;
+      }
+    }
+
+    function switchLegalTab(type) {
+      const current = panels[type] || panels.tos;
+      
+      if (sheetTrack) sheetTrack.style.transform = `translateX(-${current.index * 25}%)`;
+      if (sheetPill) sheetPill.style.transform = `translateX(${current.index * 100}%)`;
+      if (sheetTitle) sheetTitle.textContent = current.title;
+
+      Object.keys(panels).forEach(key => {
+        const item = panels[key];
+        if (!item || !item.el || !item.tab) return;
+        if (key === type) {
+          item.el.classList.add("active");
+          item.tab.className = "relative z-10 flex-1 py-1.5 text-center text-xs font-semibold text-white transition-colors duration-300";
+        } else {
+          item.el.classList.remove("active");
+          item.tab.className = "relative z-10 flex-1 py-1.5 text-center text-xs font-semibold text-neutral-400 hover:text-white transition-colors duration-300";
+        }
+      });
+
+      syncSheetHeight(type);
+    }
+
+    function openLegalSheet(type = 'tos') {
+      if (!legalBackdrop || !legalSheet) return;
+      legalBackdrop.classList.add("active");
+      document.body.style.overflow = "hidden";
+      switchLegalTab(type);
+
+      setTimeout(() => {
+        legalSheet.classList.add("active");
+        syncSheetHeight(type);
+      }, 10);
+    }
+
+    function closeLegalSheet() {
+      if (!legalBackdrop || !legalSheet) return;
+      legalSheet.classList.remove("active");
+      setTimeout(() => {
+        legalBackdrop.classList.remove("active");
+        document.body.style.overflow = "";
+      }, 250);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeReportSheet();
+        closeLegalSheet();
+      }
+    });
+
+    function handleRouting() {
+      const slug = window.location.hash.replace('#', '');
+      slug ? renderGame(slug) : renderHome();
+    }
+
+    window.addEventListener('hashchange', handleRouting);
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      setupDropdowns();
+      loadGames();
+      const searchInput = document.getElementById('game-search');
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          renderHome();
+        });
+      }
+    });
+  </script>
+</body>
+</html>

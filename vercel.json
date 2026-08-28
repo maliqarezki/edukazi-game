@@ -1,0 +1,14 @@
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<subdomain>[^.]+)\\.edukazi\\.web\\.id"
+        }
+      ],
+      "destination": "/:subdomain.html"
+    }
+  ]
+}

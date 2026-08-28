@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - MConnect Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+          colors: {
+            border: 'rgba(255, 255, 255, 0.08)',
+            'border-hover': 'rgba(255, 255, 255, 0.18)',
+            input: 'rgba(255, 255, 255, 0.05)',
+            background: '#0d0d0d',
+            card: '#141414',
+            muted: '#888888',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #0d0d0d; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .vault-card { background: #141414; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; }
+    .custom-input { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; outline: none; }
+    .custom-input:focus { border-color: rgba(255, 255, 255, 0.25); }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 antialiased selection:bg-white selection:text-black">
+
+  <main class="w-full max-w-md z-10 my-8">
+    <div class="vault-card p-6 sm:p-8">
+      
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-white/5 text-neutral-300 text-[11px] font-medium mb-3">
+          <i data-lucide="shield-plus" class="w-3.5 h-3.5"></i> MConnect Hub
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight text-white">Create an account<span class="text-neutral-500">.</span></h1>
+        <p class="text-xs text-muted mt-1">Get started with full access to utility tools</p>
+      </div>
+
+      <!-- Alert Box -->
+      <div id="status-box" class="hidden text-xs p-3 rounded-xl mb-4 transition-all"></div>
+
+      <!-- OAuth Providers Group -->
+      <div class="space-y-2.5">
+        <!-- Google -->
+        <button 
+          type="button" 
+          id="btn-google"
+          class="w-full py-2.5 px-4 bg-white hover:bg-neutral-200 text-black text-xs font-semibold rounded-xl transition flex items-center justify-center gap-2.5"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.03 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+          </svg>
+          Sign up with Google
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <!-- Apple -->
+          <button 
+            type="button" 
+            id="btn-apple"
+            class="py-2.5 px-3 bg-white/5 hover:bg-white/10 border border-border text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4 fill-white" viewBox="0 0 170 170">
+              <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.7-3.04-7.68-7.75-11.93-14.13-6.74-10.11-12.02-21.57-15.84-34.37-3.82-12.8-5.73-24.62-5.73-35.47 0-14.57 3.69-26.7 11.07-36.4 7.38-9.71 16.71-14.67 27.99-14.9 4.8 0 10.22 1.25 16.27 3.75 6.04 2.5 10.02 3.8 11.92 3.9 1.52 0 5.76-1.41 12.72-4.22 6.96-2.82 12.8-4.03 17.52-3.64 13.06.87 23.39 5.86 31 14.98-11.53 6.96-17.18 16.52-16.96 28.69.22 9.57 3.86 17.49 10.93 23.77 7.07 6.28 15.44 9.87 25.12 10.77-2.17 6.74-4.89 13.7-8.14 20.89zM119.22 33.66c0-7.39 2.66-14.24 7.99-20.55 5.33-6.3 11.96-10.33 19.89-12.07.22 1.09.33 2.07.33 2.94 0 7.39-2.83 14.4-8.49 21.03-5.65 6.63-12.56 10.54-20.72 11.74-.22-1.09-.44-2.12-.66-3.09h.66z"/>
+            </svg>
+            Apple
+          </button>
+
+          <!-- Microsoft -->
+          <button 
+            type="button" 
+            id="btn-microsoft"
+            class="py-2.5 px-3 bg-white/5 hover:bg-white/10 border border-border text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 21 21">
+              <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
+              <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+              <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
+              <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+            </svg>
+            Microsoft
+          </button>
+        </div>
+      </div>
+
+      <div class="relative my-5">
+        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-border"></div></div>
+        <div class="relative flex justify-center text-[10px] uppercase"><span class="bg-[#141414] px-2 text-neutral-500 font-medium">Or register with email</span></div>
+      </div>
+
+      <!-- Registration Form -->
+      <form id="signup-form" class="space-y-3.5">
+        <div>
+          <label class="block text-[11px] font-medium text-neutral-400 mb-1">Email Address</label>
+          <input type="email" id="email" required placeholder="name@example.com" class="custom-input w-full rounded-xl px-3.5 py-2.5 text-xs placeholder:text-neutral-600">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-neutral-400 mb-1">Password</label>
+          <input type="password" id="password" required placeholder="At least 6 characters" class="custom-input w-full rounded-xl px-3.5 py-2.5 text-xs placeholder:text-neutral-600">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-neutral-400 mb-1">Confirm Password</label>
+          <input type="password" id="confirm-password" required placeholder="••••••••" class="custom-input w-full rounded-xl px-3.5 py-2.5 text-xs placeholder:text-neutral-600">
+        </div>
+
+        <!-- Google reCAPTCHA v2 -->
+        <div class="pt-1 flex justify-center overflow-hidden">
+          <div class="g-recaptcha" data-sitekey="6LelN5YtAAAAAH5JYj1zsG00uEVBp7uD0Ql6B8TG" data-theme="dark"></div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 px-4 bg-white text-black hover:bg-neutral-200 text-xs font-semibold rounded-xl transition">
+          Create Account
+        </button>
+      </form>
+
+      <p class="text-center text-xs text-muted mt-6">
+        Already have an account? 
+        <a href="login.html" class="text-white hover:underline underline-offset-4 font-semibold ml-1">Sign In</a>
+      </p>
+
+    </div>
+  </main>
+
+  <script>lucide.createIcons();</script>
+
+  <!-- Firebase Auth Module -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+    import { 
+      getAuth, 
+      createUserWithEmailAndPassword, 
+      signInWithPopup, 
+      GoogleAuthProvider, 
+      OAuthProvider 
+    } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGQJgQyLE9efEXiVU-HteM4dXmvZQe-0I",
+      authDomain: "maliqid.firebaseapp.com",
+      projectId: "maliqid",
+      storageBucket: "maliqid.firebasestorage.app",
+      messagingSenderId: "239060557667",
+      appId: "1:239060557667:web:281531f61c045f826bbd56",
+      measurementId: "G-V35RHLN502"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // Providers
+    const googleProvider = new GoogleAuthProvider();
+    const appleProvider = new OAuthProvider('apple.com');
+    const microsoftProvider = new OAuthProvider('microsoft.com');
+
+    // DOM Elements
+    const signupForm = document.getElementById("signup-form");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const confirmPasswordInput = document.getElementById("confirm-password");
+    const btnGoogle = document.getElementById("btn-google");
+    const btnApple = document.getElementById("btn-apple");
+    const btnMicrosoft = document.getElementById("btn-microsoft");
+    const statusBox = document.getElementById("status-box");
+
+    function showStatus(message, isError = false) {
+      statusBox.classList.remove("hidden", "bg-rose-950/40", "text-rose-400", "border-rose-900/50", "bg-emerald-950/40", "text-emerald-400", "border-emerald-900/50");
+      statusBox.classList.add(
+        "border",
+        isError ? "bg-rose-950/40" : "bg-emerald-950/40",
+        isError ? "text-rose-400" : "text-emerald-400",
+        isError ? "border-rose-900/50" : "border-emerald-900/50"
+      );
+      statusBox.textContent = message;
+    }
+
+    async function handleOAuthRegister(provider, name) {
+      try {
+        await signInWithPopup(auth, provider);
+        showStatus(`${name} registration successful! Redirecting...`, false);
+        setTimeout(() => window.location.href = "/", 1200);
+      } catch (err) {
+        showStatus(err.message.replace("Firebase: ", ""), true);
+      }
+    }
+
+    // Email / Password Registration
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      if (passwordInput.value !== confirmPasswordInput.value) {
+        showStatus("Passwords do not match.", true);
+        return;
+      }
+
+      const captchaResponse = grecaptcha.getResponse();
+      if (!captchaResponse) {
+        showStatus("Please complete the reCAPTCHA verification.", true);
+        return;
+      }
+
+      try {
+        await createUserWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
+        showStatus("Account created successfully! Redirecting...", false);
+        setTimeout(() => window.location.href = "/", 1200);
+      } catch (err) {
+        showStatus(err.message.replace("Firebase: ", ""), true);
+        grecaptcha.reset();
+      }
+    });
+
+    // Provider Triggers
+    btnGoogle.addEventListener("click", () => handleOAuthRegister(googleProvider, "Google"));
+    btnApple.addEventListener("click", () => handleOAuthRegister(appleProvider, "Apple"));
+    btnMicrosoft.addEventListener("click", () => handleOAuthRegister(microsoftProvider, "Microsoft"));
+  </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activity Tracker & Route Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-6">
+  <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-md overflow-hidden p-6 space-y-6">
+    <div class="border-b pb-4 flex justify-between items-center">
+      <h1 class="text-2xl font-bold text-orange-600">Activity Generator & Route Builder</h1>
+      <button id="stravaConnectBtn" class="bg-[#FC5200] hover:bg-orange-700 text-white font-semibold px-4 py-2 rounded-lg text-sm transition">
+        Hubungkan Akun Strava (OAuth)
+      </button>
+    </div>
+
+    <!-- Input Parameter -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Tipe Olahraga</label>
+        <select id="activityType" class="w-full border rounded-lg p-2 text-sm bg-white">
+          <option value="Run">Lari (Run)</option>
+          <option value="Ride">Bersepeda (Ride)</option>
+          <option value="Walk">Jalan Kaki (Walk)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Jarak (km)</label>
+        <input type="number" id="distanceInput" value="5.0" step="0.1" class="w-full border rounded-lg p-2 text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Durasi (Menit)</label>
+        <input type="number" id="durationInput" value="28" class="w-full border rounded-lg p-2 text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Pace Terhitung</label>
+        <div id="paceDisplay" class="border rounded-lg p-2 text-sm bg-gray-50 font-mono font-bold text-gray-700">5:36 /km</div>
+      </div>
+    </div>
+
+    <!-- Peta Interaktif -->
+    <div>
+      <div class="flex justify-between items-center mb-2">
+        <label class="text-xs font-semibold text-gray-600 uppercase">Klik pada peta untuk membuat rute:</label>
+        <button id="clearRouteBtn" class="text-xs text-red-500 hover:underline">Hapus Rute</button>
+      </div>
+      <div id="map" class="w-full h-80 rounded-lg border"></div>
+    </div>
+
+    <!-- Export & Aksi -->
+    <div class="flex flex-wrap gap-4 pt-4 border-t">
+      <button id="downloadGpxBtn" class="bg-gray-800 hover:bg-black text-white px-5 py-2.5 rounded-lg text-sm font-medium">
+        Unduh File .GPX
+      </button>
+      <button id="syncStravaBtn" class="bg-orange-600 hover:bg-orange-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium">
+        Kirim ke Strava API
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Inisialisasi Peta (Default: Jakarta / Bandung)
+    const map = L.map('map').setView([-6.2088, 106.8456], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    let routeCoordinates = [];
+    let polyline = L.polyline([], { color: '#FC5200', weight: 4 }).addTo(map);
+
+    // Event Klik Peta untuk Menambah Titik Rute
+    map.on('click', (e) => {
+      const { lat, lng } = e.latlng;
+      routeCoordinates.push([lat, lng]);
+      polyline.setLatLngs(routeCoordinates);
+    });
+
+    document.getElementById('clearRouteBtn').addEventListener('click', () => {
+      routeCoordinates = [];
+      polyline.setLatLngs([]);
+    });
+
+    // Kalkulasi Pace Otomatis
+    const distInput = document.getElementById('distanceInput');
+    const durInput = document.getElementById('durationInput');
+    const paceDisplay = document.getElementById('paceDisplay');
+
+    function calculatePace() {
+      const dist = parseFloat(distInput.value) || 1;
+      const dur = parseFloat(durInput.value) || 1;
+      const paceDecimal = dur / dist;
+      const paceMin = Math.floor(paceDecimal);
+      const paceSec = Math.round((paceDecimal - paceMin) * 60);
+      paceDisplay.textContent = `${paceMin}:${paceSec.toString().padStart(2, '0')} /km`;
+    }
+
+    distInput.addEventListener('input', calculatePace);
+    durInput.addEventListener('input', calculatePace);
+
+    // Generator File GPX
+    document.getElementById('downloadGpxBtn').addEventListener('click', () => {
+      if (routeCoordinates.length === 0) {
+        alert('Buat rute di peta terlebih dahulu!');
+        return;
+      }
+
+      let gpxData = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="CustomActivityBuilder" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk>
+    <name>${document.getElementById('activityType').value} Activity</name>
+    <trkseg>`;
+
+      const now = new Date();
+      routeCoordinates.forEach((coord, index) => {
+        const timeOffset = new Date(now.getTime() + index * 10000).toISOString();
+        gpxData += `
+      <trkpt lat="${coord[0]}" lon="${coord[1]}">
+        <time>${timeOffset}</time>
+      </trkpt>`;
+      });
+
+      gpxData += `
+    </trkseg>
+  </trk>
+</gpx>`;
+
+      const blob = new Blob([gpxData], { type: 'application/gpx+xml' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `activity_${Date.now()}.gpx`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+[build]
+  # Folder tempat file HTML berada (kosongkan atau gunakan "." jika di root)
+  publish = "."
+
+[[edge_functions]]
+  function = "subdomain-router"
+  path = "/"

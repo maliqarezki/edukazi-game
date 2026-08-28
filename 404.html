@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redirecting...</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+          colors: {
+            border: 'rgba(255, 255, 255, 0.08)',
+            input: 'rgba(255, 255, 255, 0.05)',
+            background: '#0d0d0d',
+            foreground: '#ffffff',
+            card: '#141414',
+            muted: '#888888',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --card-bg: #141414;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.18);
+    }
+    body { 
+      background-color: var(--bg); 
+      color: #fff; 
+      font-family: 'Plus Jakarta Sans', sans-serif; 
+      overflow-x: hidden; 
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+    }
+    
+    .vault-card { 
+      background: #141414; 
+      border: 1px solid rgba(255, 255, 255, .08); 
+      border-radius: 20px; 
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+    }
+
+    .footer-box {
+      background: #141414;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    .progress-bar-inner {
+      transition: width 0.1s linear;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      animation: spin 0.8s linear infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-white selection:text-black">
+
+  <main class="flex-1 max-w-xl w-full mx-auto px-6 py-12 z-10 flex flex-col justify-center items-center">
+    
+    <div class="vault-card w-full p-6 sm:p-8 text-center flex flex-col items-center">
+      
+      <div class="w-12 h-12 rounded-2xl bg-white/5 border border-border flex items-center justify-center mb-5 text-neutral-300">
+        <i data-lucide="loader-2" class="w-6 h-6 spinner"></i>
+      </div>
+
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-border text-neutral-400 text-[10px] font-semibold tracking-wider uppercase mb-2">
+        System Notice
+      </div>
+      <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Redirecting to new website</h1>
+      <p class="text-xs sm:text-sm text-muted mt-2 leading-relaxed">
+        We have moved our services. You will be automatically transferred to the new address in <span id="countdown-text" class="text-white font-semibold">3</span> seconds.
+      </p>
+
+      <div class="w-full bg-input border border-border rounded-xl p-3 mt-6 flex flex-col gap-2 text-left">
+        <div class="flex items-center justify-between text-[11px] text-muted border-b border-white/5 pb-2">
+          <span>Destination URL</span>
+          <span class="text-emerald-400 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Validated
+          </span>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-mono text-neutral-200 overflow-hidden text-ellipsis whitespace-nowrap">
+          <i data-lucide="external-link" class="w-3.5 h-3.5 text-neutral-500 shrink-0"></i>
+          <span id="target-url-display" class="truncate">Connecting...</span>
+        </div>
+      </div>
+
+      <div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden mt-6 border border-white/5">
+        <div id="progress-bar" class="progress-bar-inner bg-white h-full w-0"></div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-border w-full flex flex-col sm:flex-row gap-2.5">
+        <a id="manual-redirect-btn" href="#" class="w-full py-2.5 px-4 bg-white text-black hover:bg-neutral-200 text-xs font-semibold rounded-xl transition flex items-center justify-center gap-2 active:scale-[0.99] cursor-pointer">
+          <span>Open Now</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+
+    </div>
+
+    <div class="footer-box px-6 py-4 flex flex-col items-center justify-between gap-2.5 text-xs mt-8 w-full">
+      <div class="w-full flex items-center justify-between">
+        <div class="flex items-center gap-2 font-medium">
+          <img src="https://www.gstatic.com/devrel-devsite/prod/v8c5e9c8e09d4f0c961905721a95aa2027138cb55ec6e1fa60fd7aaa3726ca05f/firebase/images/touchicon-180.png" alt="Firebase" class="w-4 h-4 object-contain" />
+          <span class="text-[11px] text-neutral-400">Secured Infrastructure</span>
+        </div>
+        <div class="text-[10px] text-neutral-500 font-mono">Status: 301 Moved</div>
+      </div>
+
+      <div class="w-full text-center text-[10px] text-neutral-600 border-t border-white/5 pt-2">
+        &copy; 2026 ByteCorp. All rights reserved.
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Konfigurasi target domain utama baru
+    const NEW_BASE_DOMAIN = 'edukazi.web.id';
+    const REDIRECT_DELAY_MS = 3000; // 3 detik
+
+    function getTargetURL() {
+      const currentHost = window.location.hostname;
+      const currentPath = window.location.pathname;
+      const currentSearch = window.location.search;
+      const currentHash = window.location.hash;
+
+      const hostParts = currentHost.split('.');
+      let subdomain = '';
+
+      // Ekstraksi subdomain (jika ada)
+      if (hostParts.length > 2 && hostParts[0] !== 'localhost' && hostParts[0] !== 'www') {
+        subdomain = hostParts[0];
+      }
+
+      // Bangun host baru (contoh: canva.edukazi.web.id atau edukazi.web.id)
+      const targetHost = subdomain ? `${subdomain}.${NEW_BASE_DOMAIN}` : NEW_BASE_DOMAIN;
+      
+      // Menggunakan protokol https
+      return `https://${targetHost}${currentPath}${currentSearch}${currentHash}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      const targetUrl = getTargetURL();
+      const displayEl = document.getElementById('target-url-display');
+      const manualBtn = document.getElementById('manual-redirect-btn');
+      const countdownEl = document.getElementById('countdown-text');
+      const progressBar = document.getElementById('progress-bar');
+
+      // Tampilkan URL tujuan & set link manual
+      if (displayEl) displayEl.textContent = targetUrl;
+      if (manualBtn) manualBtn.href = targetUrl;
+
+      // Progress bar & Countdown Animation
+      const startTime = Date.now();
+      const interval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min((elapsed / REDIRECT_DELAY_MS) * 100, 100);
+        
+        if (progressBar) progressBar.style.width = `${progress}%`;
+
+        const remainingSeconds = Math.ceil((REDIRECT_DELAY_MS - elapsed) / 1000);
+        if (countdownEl && remainingSeconds >= 0) {
+          countdownEl.textContent = remainingSeconds;
+        }
+
+        if (elapsed >= REDIRECT_DELAY_MS) {
+          clearInterval(interval);
+          window.location.replace(targetUrl);
+        }
+      }, 50);
+    });
+  </script>
+</body>
+</html>
